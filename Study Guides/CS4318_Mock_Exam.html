@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS4318 DBMS Mock Exam</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            background: linear-gradient(135deg, #1a3a52 0%, #2c5282 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: rgba(255,107,53,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 2px solid #ff6b35;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        /* Main container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: sticky;
+            top: 2rem;
+            height: fit-content;
+        }
+
+        .sidebar-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            border-left: 4px solid #ff6b35;
+        }
+
+        .sidebar-card h3 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .question-nav {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+        }
+
+        .question-nav button {
+            width: 100%;
+            aspect-ratio: 1;
+            border: 2px solid #bdc3c7;
+            background: white;
+            color: #2c3e50;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .question-nav button:hover {
+            border-color: #ff6b35;
+        }
+
+        .question-nav button.answered {
+            background: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .question-nav button.current {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+            box-shadow: 0 0 0 3px rgba(255,107,53,0.2);
+        }
+
+        .progress-section {
+            background: #ecf0f1;
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        /* Main content */
+        .content {
+            background: white;
+            border-radius: 8px;
+            padding: 3rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Start screen */
+        .start-screen {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .start-screen h2 {
+            font-size: 2.5rem;
+            color: #1a3a52;
+            margin-bottom: 1rem;
+        }
+
+        .start-screen p {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 0.5rem;
+        }
+
+        .exam-info {
+            background: #ecf0f1;
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .exam-info ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .exam-info li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .exam-info li:last-child {
+            border-bottom: none;
+        }
+
+        .exam-info li strong {
+            color: #ff6b35;
+        }
+
+        .btn-begin {
+            background: linear-gradient(135deg, #ff6b35 0%, #e55a2b 100%);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 2rem;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-begin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+
+        /* Question display */
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        .question-header {
+            background: linear-gradient(135deg, #1a3a52 0%, #2c5282 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-number {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .question-type {
+            background: rgba(255,107,53,0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1a3a52;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        /* MCQ options */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: #ff6b35;
+            background: #fff9f5;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 1rem;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 1rem;
+        }
+
+        /* Short answer */
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #ff6b35;
+            background: #fff9f5;
+        }
+
+        .answer-controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-show-answer {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-show-answer:hover {
+            background: #2980b9;
+        }
+
+        .btn-show-answer.shown {
+            background: #95a5a6;
+            cursor: default;
+        }
+
+        .model-answer {
+            display: none;
+            background: #ecf0f1;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-top: 1.5rem;
+            border-left: 4px solid #27ae60;
+        }
+
+        .model-answer.shown {
+            display: block;
+        }
+
+        .model-answer h4 {
+            color: #27ae60;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .model-answer p {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-family: 'Monaco', 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .rating-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .rating-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #bdc3c7;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .rating-btn:hover {
+            border-color: #ff6b35;
+        }
+
+        .rating-btn.selected {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+        }
+
+        /* Navigation buttons */
+        .question-nav-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: space-between;
+        }
+
+        .btn-nav {
+            background: #2c5282;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: #1a3a52;
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            align-self: center;
+            margin-top: 2rem;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(39,174,96,0.3);
+        }
+
+        /* Results screen */
+        .results-screen {
+            display: none;
+        }
+
+        .results-screen.active {
+            display: block;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .score-card h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-card .score-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .score-card p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .topic-breakdown {
+            background: #f0f4f8;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .topic-breakdown h3 {
+            color: #1a3a52;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .topic-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .topic-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .topic-name {
+            font-weight: 600;
+            color: #1a3a52;
+        }
+
+        .topic-score {
+            background: #ecf0f1;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .review-section {
+            margin-top: 2rem;
+        }
+
+        .review-section h3 {
+            color: #1a3a52;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .review-question {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #ecf0f1;
+        }
+
+        .review-question.correct {
+            border-left-color: #27ae60;
+            background: #f0fdf4;
+        }
+
+        .review-question.incorrect {
+            border-left-color: #e74c3c;
+            background: #fef2f2;
+        }
+
+        .review-question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .review-question-num {
+            font-weight: 600;
+            color: #1a3a52;
+        }
+
+        .review-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .review-status.correct {
+            background: #27ae60;
+            color: white;
+        }
+
+        .review-status.incorrect {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .review-answer {
+            color: #2c3e50;
+            margin: 0.5rem 0;
+        }
+
+        .review-answer strong {
+            color: #1a3a52;
+        }
+
+        .btn-restart {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 2rem;
+        }
+
+        .btn-restart:hover {
+            background: #2980b9;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .question-nav {
+                grid-template-columns: repeat(7, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+
+            .question-nav {
+                grid-template-columns: repeat(5, 1fr);
+            }
+
+            .score-card .score-number {
+                font-size: 2.5rem;
+            }
+
+            .topic-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <h1>CS4318 DBMS Mock Exam</h1>
+        <div class="timer" id="timer">00:00</div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-card">
+                <h3>Question Progress</h3>
+                <div class="question-nav" id="questionNav"></div>
+            </div>
+            <div class="sidebar-card progress-section">
+                <div id="progressText">0 / 35 Answered</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Start Screen -->
+            <div class="start-screen" id="startScreen">
+                <h2>DBMS Mock Exam</h2>
+                <p>CS4318 - Spring 2026</p>
+                <div class="exam-info">
+                    <ul>
+                        <li><strong>Total Questions:</strong> 35 (25 MCQ + 10 Short Answer)</li>
+                        <li><strong>Time Limit:</strong> None (for practice)</li>
+                        <li><strong>Format:</strong> MCQ auto-graded, Short Answers with Model Answers</li>
+                        <li><strong>Topics:</strong> DB Fundamentals, ER & Relational Model, SQL, Aggregates, Joins, Normalization</li>
+                        <li><strong>Instructions:</strong> Answer all questions. Review model answers for short questions. Submit when complete.</li>
+                    </ul>
+                </div>
+                <button class="btn-begin" onclick="startExam()">Begin Exam</button>
+            </div>
+
+            <!-- Question Container -->
+            <div id="questionsContainer"></div>
+
+            <!-- Results Screen -->
+            <div class="results-screen" id="resultsScreen">
+                <h2 style="color: #1a3a52; margin-bottom: 2rem; text-align: center;">Exam Complete</h2>
+                <div class="score-card">
+                    <h2>Your Score</h2>
+                    <div class="score-number" id="finalScore">0</div>
+                    <p id="scoreMessage"></p>
+                </div>
+
+                <div class="topic-breakdown">
+                    <h3>Score by Topic</h3>
+                    <div id="topicBreakdown"></div>
+                </div>
+
+                <div class="review-section">
+                    <h3>Answer Review</h3>
+                    <div id="reviewList"></div>
+                </div>
+
+                <div style="text-align: center;">
+                    <button class="btn-restart" onclick="restartExam()">Retake Exam</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Exam data
+        const examData = {
+            mcqs: [
+                // DB Fundamentals (4)
+                {
+                    id: 1,
+                    topic: "DB Fundamentals",
+                    question: "What is the primary role of a Database Management System (DBMS)?",
+                    options: [
+                        "To store raw data files on the hard drive",
+                        "To manage data storage, retrieval, and manipulation while maintaining data integrity and security",
+                        "To provide a user interface for writing documents",
+                        "To replace all spreadsheet applications in an organization"
+                    ],
+                    correct: 1,
+                    explanation: "A DBMS controls how data is stored, retrieved, updated, and maintained with safeguards for integrity and security."
+                },
+                {
+                    id: 2,
+                    topic: "DB Fundamentals",
+                    question: "Which of the following best describes a database's self-describing nature?",
+                    options: [
+                        "The database can automatically correct errors in data",
+                        "The database contains not only data but also metadata that describes the structure and meaning of the data",
+                        "The database automatically backs itself up",
+                        "The database can be queried without knowing its structure"
+                    ],
+                    correct: 1,
+                    explanation: "Self-describing means the database includes metadata (data about data) that defines tables, columns, types, and relationships."
+                },
+                {
+                    id: 3,
+                    topic: "DB Fundamentals",
+                    question: "Which statement correctly distinguishes DDL from DML?",
+                    options: [
+                        "DDL modifies data while DML defines structure",
+                        "DDL defines database structure (CREATE, ALTER, DROP); DML manipulates data (INSERT, UPDATE, DELETE)",
+                        "DDL is for backup operations; DML is for queries",
+                        "DDL and DML are the same thing, just different names"
+                    ],
+                    correct: 1,
+                    explanation: "DDL (Data Definition Language) handles structure; DML (Data Manipulation Language) handles actual data."
+                },
+                {
+                    id: 4,
+                    topic: "DB Fundamentals",
+                    question: "In a typical DBMS architecture, how does an application interact with the database?",
+                    options: [
+                        "Applications write directly to disk files",
+                        "Applications query the DBMS, which controls all data access and handles queries on behalf of the application",
+                        "Applications bypass the DBMS for faster performance",
+                        "Applications must manually manage all memory and storage"
+                    ],
+                    correct: 1,
+                    explanation: "Applications send requests to the DBMS; the DBMS handles all data operations, ensuring consistency and security."
+                },
+
+                // ER & Relational Model (4)
+                {
+                    id: 5,
+                    topic: "ER & Relational Model",
+                    question: "In the Entity-Relationship model, what is a relationship?",
+                    options: [
+                        "A column in a table",
+                        "A description of an entity's properties",
+                        "An association or connection between two or more entities",
+                        "A unique identifier for an entity"
+                    ],
+                    correct: 2,
+                    explanation: "A relationship represents an association between entities (e.g., STUDENT enrolls in COURSE)."
+                },
+                {
+                    id: 6,
+                    topic: "ER & Relational Model",
+                    question: "What does a foreign key enforce?",
+                    options: [
+                        "Uniqueness of values within a column",
+                        "Referential integrity by linking to a primary key in another table",
+                        "The order of data in the database",
+                        "Automatic data backup"
+                    ],
+                    correct: 1,
+                    explanation: "A foreign key ensures referential integrity—values must exist in the referenced table's primary key."
+                },
+                {
+                    id: 7,
+                    topic: "ER & Relational Model",
+                    question: "Which cardinality represents the relationship between STUDENT and COURSE (each student takes many courses, each course has many students)?",
+                    options: [
+                        "One-to-One (1:1)",
+                        "One-to-Many (1:M)",
+                        "Many-to-Many (M:N)",
+                        "None-to-Many (0:M)"
+                    ],
+                    correct: 2,
+                    explanation: "Many-to-Many (M:N) means multiple students enroll in multiple courses. This requires a junction table."
+                },
+                {
+                    id: 8,
+                    topic: "ER & Relational Model",
+                    question: "What is the primary purpose of normalization?",
+                    options: [
+                        "To make databases easier to query",
+                        "To eliminate data redundancy and reduce anomalies",
+                        "To increase storage space",
+                        "To simplify the user interface"
+                    ],
+                    correct: 1,
+                    explanation: "Normalization reduces data redundancy and anomalies by organizing data into related tables."
+                },
+
+                // SQL Basics (4)
+                {
+                    id: 9,
+                    topic: "SQL Basics",
+                    question: "What is the purpose of the DISTINCT keyword in SQL?",
+                    options: [
+                        "To sort results in ascending order",
+                        "To filter rows based on a condition",
+                        "To remove duplicate rows from query results",
+                        "To group rows by a column value"
+                    ],
+                    correct: 2,
+                    explanation: "DISTINCT eliminates duplicate rows from the result set."
+                },
+                {
+                    id: 10,
+                    topic: "SQL Basics",
+                    question: "In the LIKE clause, what does the wildcard '_' represent?",
+                    options: [
+                        "Any single character",
+                        "Any number of characters",
+                        "A space character",
+                        "The end of a string"
+                    ],
+                    correct: 0,
+                    explanation: "The underscore (_) matches exactly one character. The percent sign (%) matches any number of characters."
+                },
+                {
+                    id: 11,
+                    topic: "SQL Basics",
+                    question: "By default, the ORDER BY clause sorts in which direction?",
+                    options: [
+                        "Descending (Z to A, largest to smallest)",
+                        "Ascending (A to Z, smallest to largest)",
+                        "Random order",
+                        "The order depends on the column data type"
+                    ],
+                    correct: 1,
+                    explanation: "ORDER BY sorts ascending (ASC) by default. Use DESC for descending order."
+                },
+                {
+                    id: 12,
+                    topic: "SQL Basics",
+                    question: "Which operator would you use to check if a value exists in a list of values?",
+                    options: [
+                        "BETWEEN",
+                        "LIKE",
+                        "IN",
+                        "EXISTS"
+                    ],
+                    correct: 2,
+                    explanation: "The IN operator checks if a value matches any in a specified list: WHERE Status IN ('Active', 'Pending')"
+                },
+
+                // Aggregates & Grouping (4)
+                {
+                    id: 13,
+                    topic: "Aggregates & Grouping",
+                    question: "What is the key difference between COUNT(*) and COUNT(column_name)?",
+                    options: [
+                        "COUNT(*) counts all rows; COUNT(column_name) counts non-NULL values in that column",
+                        "COUNT(column_name) is faster than COUNT(*)",
+                        "COUNT(*) only counts numeric columns",
+                        "There is no difference"
+                    ],
+                    correct: 0,
+                    explanation: "COUNT(*) includes rows with NULLs; COUNT(column) skips NULL values."
+                },
+                {
+                    id: 14,
+                    topic: "Aggregates & Grouping",
+                    question: "When using GROUP BY, which of the following is true?",
+                    options: [
+                        "Non-aggregate columns must be included in the GROUP BY clause",
+                        "You can use any column in the SELECT clause without GROUP BY",
+                        "GROUP BY can only be used with COUNT",
+                        "ORDER BY must come before GROUP BY"
+                    ],
+                    correct: 0,
+                    explanation: "SQL rule: all non-aggregate columns in SELECT must appear in GROUP BY to avoid ambiguity."
+                },
+                {
+                    id: 15,
+                    topic: "Aggregates & Grouping",
+                    question: "What is the correct order of SQL query execution?",
+                    options: [
+                        "SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY",
+                        "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY",
+                        "WHERE → SELECT → FROM → GROUP BY → ORDER BY → HAVING",
+                        "SELECT → WHERE → FROM → ORDER BY → GROUP BY → HAVING"
+                    ],
+                    correct: 1,
+                    explanation: "The order is FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. This affects when conditions are applied."
+                },
+                {
+                    id: 16,
+                    topic: "Aggregates & Grouping",
+                    question: "What is the difference between WHERE and HAVING in SQL?",
+                    options: [
+                        "WHERE is for groups; HAVING is for individual rows",
+                        "WHERE filters rows before grouping; HAVING filters groups after aggregation",
+                        "HAVING is used with SELECT; WHERE is used with UPDATE",
+                        "They are identical and interchangeable"
+                    ],
+                    correct: 1,
+                    explanation: "WHERE filters before GROUP BY; HAVING filters after aggregation. Example: WHERE Salary > 30000 (before), HAVING AVG(Salary) > 50000 (after)."
+                },
+
+                // Joins (4)
+                {
+                    id: 17,
+                    topic: "Joins",
+                    question: "What does a CROSS JOIN produce?",
+                    options: [
+                        "Only matching rows from both tables",
+                        "A Cartesian product—every row from the first table paired with every row of the second",
+                        "All rows from the left table with NULLs for non-matching right rows",
+                        "A union of all distinct values"
+                    ],
+                    correct: 1,
+                    explanation: "CROSS JOIN creates a Cartesian product. If table A has 5 rows and table B has 3, result has 15 rows."
+                },
+                {
+                    id: 18,
+                    topic: "Joins",
+                    question: "What does a LEFT OUTER JOIN guarantee?",
+                    options: [
+                        "Only rows that match in both tables",
+                        "All rows from the left table, with NULLs where no match exists in the right table",
+                        "All rows from the right table",
+                        "Random rows from both tables"
+                    ],
+                    correct: 1,
+                    explanation: "LEFT JOIN keeps all left table rows; unmatched right table columns are NULL."
+                },
+                {
+                    id: 19,
+                    topic: "Joins",
+                    question: "Which type of JOIN is used to combine a table with itself to show hierarchical relationships?",
+                    options: [
+                        "Cross join",
+                        "Inner join",
+                        "Self-join",
+                        "Outer join"
+                    ],
+                    correct: 2,
+                    explanation: "A self-join connects a table to itself, useful for hierarchies like employee-manager relationships."
+                },
+                {
+                    id: 20,
+                    topic: "Joins",
+                    question: "What is the difference between an implicit join and an explicit join?",
+                    options: [
+                        "Implicit uses WHERE; explicit uses JOIN keyword",
+                        "Implicit lists tables in FROM with conditions in WHERE; explicit uses JOIN/ON syntax",
+                        "They produce different results",
+                        "Implicit is only for inner joins; explicit is for outer joins"
+                    ],
+                    correct: 1,
+                    explanation: "Implicit: FROM table1, table2 WHERE condition. Explicit: FROM table1 JOIN table2 ON condition. Both can produce same results but explicit is clearer."
+                },
+
+                // Set Operators & Subqueries (3)
+                {
+                    id: 21,
+                    topic: "Set Operators & Subqueries",
+                    question: "What is the key difference between UNION and UNION ALL?",
+                    options: [
+                        "UNION is faster than UNION ALL",
+                        "UNION removes duplicate rows; UNION ALL keeps them",
+                        "UNION ALL is only for numbers; UNION is for text",
+                        "There is no difference"
+                    ],
+                    correct: 1,
+                    explanation: "UNION removes duplicates and sorts results; UNION ALL keeps all rows including duplicates (faster)."
+                },
+                {
+                    id: 22,
+                    topic: "Set Operators & Subqueries",
+                    question: "Which of the following can a subquery include in its SELECT clause?",
+                    options: [
+                        "Any columns from the outer query and subquery",
+                        "Only columns from tables mentioned in the subquery",
+                        "Only aggregate functions",
+                        "Only the primary key of the outer table"
+                    ],
+                    correct: 1,
+                    explanation: "A subquery can only reference tables in its FROM clause, not the outer query's tables (unless using correlated subquery)."
+                },
+                {
+                    id: 23,
+                    topic: "Set Operators & Subqueries",
+                    question: "Why can't subqueries typically include an ORDER BY clause?",
+                    options: [
+                        "ORDER BY is not standard SQL syntax",
+                        "ORDER BY in a subquery would conflict with the outer query's ORDER BY",
+                        "Subqueries return results used in conditions; ordering intermediate results is meaningless",
+                        "It causes a performance penalty"
+                    ],
+                    correct: 2,
+                    explanation: "A subquery's results are typically a set of rows for filtering, not a final result set. Ordering them has no effect."
+                },
+
+                // Normalization & FDs (2)
+                {
+                    id: 24,
+                    topic: "Normalization & FDs",
+                    question: "What does a functional dependency A → B mean?",
+                    options: [
+                        "Column A must equal column B",
+                        "Column A must come before column B in the table",
+                        "Each unique value of A determines exactly one value of B",
+                        "Column A is always less than column B"
+                    ],
+                    correct: 2,
+                    explanation: "A → B means the value of A uniquely determines the value of B. Example: StudentID → StudentName (each student has one name)."
+                },
+                {
+                    id: 25,
+                    topic: "Normalization & FDs",
+                    question: "A table is in 3NF if it is in 2NF and has no transitive dependencies. What is a transitive dependency?",
+                    options: [
+                        "A non-key attribute depending on a candidate key",
+                        "A non-key attribute being determined by another non-key attribute",
+                        "A primary key being dependent on a foreign key",
+                        "A column depending on the ORDER BY clause"
+                    ],
+                    correct: 1,
+                    explanation: "Transitive dependency: A → B → C where a non-key determines another non-key. Example: CourseID → InstructorID → InstructorName."
+                }
+            ],
+
+            shortAnswers: [
+                {
+                    id: 26,
+                    topic: "SQL Basics",
+                    question: "Write a SQL query using an explicit JOIN that lists all employee names and their department names, given tables EMPLOYEE(EmpID, Name, DeptID, Salary) and DEPARTMENT(DeptID, DeptName, Location).",
+                    modelAnswer: `SELECT e.Name, d.DeptName
+FROM EMPLOYEE e
+JOIN DEPARTMENT d
+ON e.DeptID = d.DeptID;`,
+                    hints: "Use INNER JOIN or just JOIN. Match on the DeptID foreign key."
+                },
+                {
+                    id: 27,
+                    topic: "Aggregates & Grouping",
+                    question: "Given tables:\n• EMPLOYEE(EmpID, Name, DeptID, Salary)\n• DEPARTMENT(DeptID, DeptName, Location)\n\nWrite a query to find the average salary per department, showing only departments with average salary above $50,000. Use descriptive column names in the output.",
+                    modelAnswer: `SELECT d.DeptName, AVG(e.Salary) AS AvgSalary
+FROM EMPLOYEE e
+JOIN DEPARTMENT d
+ON e.DeptID = d.DeptID
+GROUP BY d.DeptName
+HAVING AVG(e.Salary) > 50000;`,
+                    hints: "Remember: non-aggregate columns in SELECT must be in GROUP BY. Use HAVING for post-aggregate filtering."
+                },
+                {
+                    id: 28,
+                    topic: "SQL Basics",
+                    question: "Given tables:\n• EMPLOYEE(EmpID, Name, DeptID, Salary)\n• DEPARTMENT(DeptID, DeptName, Location)\n\nWrite a query to find the names of all employees who work in departments located in 'Houston', using a subquery (not a JOIN).",
+                    modelAnswer: `SELECT Name
+FROM EMPLOYEE
+WHERE DeptID IN (
+    SELECT DeptID
+    FROM DEPARTMENT
+    WHERE Location = 'Houston'
+);`,
+                    hints: "Use a subquery with IN operator. The subquery returns DeptID values from DEPARTMENT filtered by location."
+                },
+                {
+                    id: 29,
+                    topic: "Set Operators & Subqueries",
+                    question: "Given CUSTOMER(CustID, Name, Email) and SUPPLIER(SupplierID, Name, Email) tables, write a query to get a combined list of all unique names and emails from both tables.",
+                    modelAnswer: `SELECT Name, Email
+FROM CUSTOMER
+UNION
+SELECT Name, Email
+FROM SUPPLIER;`,
+                    hints: "Use UNION to combine results from both tables. Both SELECT statements must have the same number and order of columns."
+                },
+                {
+                    id: 30,
+                    topic: "Joins",
+                    question: "Given tables:\n• EMPLOYEE(EmpID, Name, DeptID, Salary)\n• DEPARTMENT(DeptID, DeptName, Location)\n\nWrite a query that lists ALL departments and any employees in them. Departments with no employees should still appear with NULL for employee columns.",
+                    modelAnswer: `SELECT d.DeptName, d.Location, e.Name, e.Salary
+FROM DEPARTMENT d
+LEFT JOIN EMPLOYEE e
+ON d.DeptID = e.DeptID;`,
+                    hints: "Use LEFT JOIN. The DEPARTMENT table on the left is fully retained; unmatched employees show as NULL."
+                },
+                {
+                    id: 31,
+                    topic: "Normalization & FDs",
+                    question: "Given this table: ENROLLMENT(StudentID, CourseID, StudentName, CourseName, InstructorName, Grade). Assume each student has one name, each course has one name and one instructor. List all functional dependencies in this table.",
+                    modelAnswer: `StudentID → StudentName
+CourseID → CourseName
+CourseID → InstructorName
+(StudentID, CourseID) → Grade`,
+                    hints: "A functional dependency exists if one attribute uniquely determines another. StudentID alone determines StudentName. The composite key (StudentID, CourseID) determines Grade."
+                },
+                {
+                    id: 32,
+                    topic: "Normalization & FDs",
+                    question: "Given table:\n• ENROLLMENT(StudentID, CourseID, StudentName, CourseName, InstructorName, Grade)\n\nIdentify the candidate key(s), the primary key, and any composite keys. (Assume each student has one name, each course has one name and one instructor.)",
+                    modelAnswer: `Candidate Key(s): (StudentID, CourseID)
+Primary Key: (StudentID, CourseID)
+Composite Key: Yes, the primary key is composite (has 2 attributes).
+
+Note: There are no alternate candidate keys in this scenario.`,
+                    hints: "A candidate key is a minimal set of attributes that uniquely identifies a row. In this case, (StudentID, CourseID) is the only combination that uniquely identifies an enrollment record."
+                },
+                {
+                    id: 33,
+                    topic: "Normalization & FDs",
+                    question: "Given table:\n• ENROLLMENT(StudentID, CourseID, StudentName, CourseName, InstructorName, Grade)\n\nThis table is in 1NF. Show the process of normalizing it to 2NF by listing the resulting tables with their attributes and primary keys.",
+                    modelAnswer: `To normalize to 2NF, remove partial dependencies (non-key attributes depending on part of a composite key).
+
+STUDENT(StudentID, StudentName)
+    Primary Key: StudentID
+
+COURSE(CourseID, CourseName, InstructorName)
+    Primary Key: CourseID
+
+ENROLLMENT(StudentID, CourseID, Grade)
+    Primary Key: (StudentID, CourseID)
+    Foreign Keys: StudentID → STUDENT, CourseID → COURSE`,
+                    hints: "StudentName depends only on StudentID (partial dependency). CourseName and InstructorName depend only on CourseID. Move these to separate tables."
+                },
+                {
+                    id: 34,
+                    topic: "Normalization & FDs",
+                    question: "Given these 2NF tables:\n• STUDENT(StudentID, StudentName)\n• COURSE(CourseID, CourseName, InstructorName)\n• ENROLLMENT(StudentID, CourseID, Grade)\n\nAre these tables in 3NF? If not, identify the transitive dependency and normalize to 3NF.",
+                    modelAnswer: `Yes, the 2NF result IS in 3NF.
+
+Explanation: For 3NF, a table must be in 2NF and have no transitive dependencies (non-key attributes determining other non-key attributes).
+
+In the COURSE table: CourseID → InstructorName is a direct functional dependency from the primary key, not a transitive dependency. There is no non-key attribute determining another non-key attribute.
+
+If InstructorName were a separate entity with its own attributes (e.g., InstructorID → InstructorName, and CourseID → InstructorID), then we'd have CourseID → InstructorID → InstructorName (transitive) and would split COURSE further.`,
+                    hints: "Transitive dependency: Primary Key → Non-Key A → Non-Key B. If this doesn't exist, the table is already in 3NF."
+                },
+                {
+                    id: 35,
+                    topic: "Normalization & FDs",
+                    question: "Given an unnormalized table ORDER_DETAILS(OrderID, ProductID, ProductName, CustomerID, CustomerName, Quantity, Price), describe one insertion anomaly, one deletion anomaly, and one modification anomaly that could occur.",
+                    modelAnswer: `Insertion Anomaly:
+Cannot insert a new product into the database without placing an order for it. We'd need to insert a row with ProductID and ProductName, but OrderID, CustomerID, and Quantity would be NULL, potentially violating constraints.
+
+Deletion Anomaly:
+Deleting the last (only) order containing a product loses all information about that product (ProductName, Price). If we delete OrderID 101, we lose the only record of ProductID 5's name and price.
+
+Modification Anomaly:
+If a customer's name is misspelled, we must update it in every row where CustomerID appears. Failing to update all occurrences creates data inconsistency.`,
+                    hints: "These anomalies arise from data redundancy and lack of proper normalization. Each describes a problem when inserting, deleting, or updating data."
+                }
+            ]
+        };
+
+        // State management
+        let examState = {
+            started: false,
+            currentQuestion: 0,
+            answers: {},
+            timeElapsed: 0,
+            timerInterval: null
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadExamState();
+        });
+
+        function startExam() {
+            examState.started = true;
+            examState.timeElapsed = 0;
+            examState.answers = {};
+
+            // Start timer
+            examState.timerInterval = setInterval(updateTimer, 1000);
+
+            // Hide start screen
+            document.getElementById('startScreen').style.display = 'none';
+
+            // Render questions
+            renderAllQuestions();
+
+            // Show first question
+            showQuestion(0);
+
+            // Save state
+            saveExamState();
+        }
+
+        function renderAllQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            let questionNumber = 1;
+
+            // Render MCQs
+            examData.mcqs.forEach((q, idx) => {
+                const div = document.createElement('div');
+                div.className = 'question-container';
+                div.id = `question-${idx}`;
+
+                const optionsHTML = q.options.map((opt, optIdx) => `
+                    <label class="option">
+                        <input type="radio" name="q${idx}" value="${optIdx}"
+                            ${examState.answers[idx] === optIdx ? 'checked' : ''}>
+                        <label>${opt}</label>
+                    </label>
+                `).join('');
+
+                div.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-number">Question ${questionNumber}</div>
+                        <div class="question-type">Multiple Choice</div>
+                    </div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${optionsHTML}
+                    </div>
+                    <div class="question-nav-buttons">
+                        <button class="btn-nav" onclick="prevQuestion()" ${idx === 0 ? 'disabled' : ''}>← Previous</button>
+                        <button class="btn-nav" onclick="nextQuestion()" ${idx === examData.mcqs.length + examData.shortAnswers.length - 1 ? 'disabled' : ''}>Next →</button>
+                    </div>
+                `;
+
+                // Add change listener
+                const inputs = div.querySelectorAll('input[type="radio"]');
+                inputs.forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        examState.answers[idx] = parseInt(e.target.value);
+                        updateNavigation();
+                        saveExamState();
+                    });
+                });
+
+                container.appendChild(div);
+                questionNumber++;
+            });
+
+            // Render short answers
+            examData.shortAnswers.forEach((q, saIdx) => {
+                const idx = examData.mcqs.length + saIdx;
+                const div = document.createElement('div');
+                div.className = 'question-container';
+                div.id = `question-${idx}`;
+
+                const answerKey = `sa-${saIdx}`;
+                const userAnswer = examState.answers[answerKey] || '';
+                const modelShown = examState.answers[`${answerKey}-shown`] || false;
+                const userRating = examState.answers[`${answerKey}-rating`] || null;
+
+                div.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-number">Question ${questionNumber}</div>
+                        <div class="question-type">Short Answer</div>
+                    </div>
+                    <div class="question-text">${q.question}</div>
+                    ${q.hints ? `<p style="color: #7f8c8d; font-style: italic; margin-bottom: 1rem;">💡 Hint: ${q.hints}</p>` : ''}
+                    <textarea id="answer-${answerKey}" placeholder="Type your answer here...">${userAnswer}</textarea>
+                    <div class="answer-controls">
+                        <button class="btn-show-answer ${modelShown ? 'shown' : ''}"
+                            onclick="showModelAnswer('${answerKey}')"
+                            id="btn-${answerKey}"
+                            ${modelShown ? 'disabled' : ''}>Show Model Answer</button>
+                    </div>
+                    <div class="model-answer ${modelShown ? 'shown' : ''}" id="model-${answerKey}">
+                        <h4>Model Answer:</h4>
+                        <p>${q.modelAnswer}</p>
+                        <div class="rating-buttons">
+                            <button class="rating-btn ${userRating === 'missed' ? 'selected' : ''}"
+                                onclick="setRating('${answerKey}', 'missed')">Missed it</button>
+                            <button class="rating-btn ${userRating === 'partial' ? 'selected' : ''}"
+                                onclick="setRating('${answerKey}', 'partial')">Partially</button>
+                            <button class="rating-btn ${userRating === 'got' ? 'selected' : ''}"
+                                onclick="setRating('${answerKey}', 'got')">Got it!</button>
+                        </div>
+                    </div>
+                    <div class="question-nav-buttons">
+                        <button class="btn-nav" onclick="prevQuestion()" ${idx === 0 ? 'disabled' : ''}>← Previous</button>
+                        <button class="btn-nav" onclick="nextQuestion()" ${idx === examData.mcqs.length + examData.shortAnswers.length - 1 ? 'disabled' : ''}>Next →</button>
+                    </div>
+                `;
+
+                container.appendChild(div);
+
+                // Add textarea listener
+                const textarea = div.querySelector('textarea');
+                textarea.addEventListener('change', (e) => {
+                    examState.answers[answerKey] = e.target.value;
+                    saveExamState();
+                });
+
+                questionNumber++;
+            });
+
+            // Add submit button at the end
+            const submitDiv = document.createElement('div');
+            submitDiv.style.textAlign = 'center';
+            submitDiv.innerHTML = '<button class="btn-submit" onclick="submitExam()">Submit Exam</button>';
+            container.appendChild(submitDiv);
+
+            // Render question navigation
+            renderQuestionNav();
+            updateNavigation();
+        }
+
+        function renderQuestionNav() {
+            const nav = document.getElementById('questionNav');
+            nav.innerHTML = '';
+
+            const totalQuestions = examData.mcqs.length + examData.shortAnswers.length;
+            for (let i = 0; i < totalQuestions; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i + 1;
+                btn.className = '';
+
+                // Check if answered
+                if (i < examData.mcqs.length) {
+                    if (examState.answers[i] !== undefined) {
+                        btn.classList.add('answered');
+                    }
+                } else {
+                    const saIdx = i - examData.mcqs.length;
+                    const answerKey = `sa-${saIdx}`;
+                    if (examState.answers[answerKey] !== undefined && examState.answers[answerKey] !== '') {
+                        btn.classList.add('answered');
+                    }
+                }
+
+                btn.addEventListener('click', () => showQuestion(i));
+                nav.appendChild(btn);
+            }
+        }
+
+        function updateNavigation() {
+            // Update progress
+            const answered = Object.keys(examState.answers).filter(key => {
+                if (typeof examState.answers[key] === 'number') return true;
+                if (typeof examState.answers[key] === 'string' && examState.answers[key] !== '') return true;
+                return false;
+            }).length;
+
+            const totalQuestions = examData.mcqs.length + examData.shortAnswers.length;
+            document.getElementById('progressText').textContent = `${answered} / ${totalQuestions} Answered`;
+
+            // Update nav buttons
+            renderQuestionNav();
+            updateNavButtons();
+        }
+
+        function updateNavButtons() {
+            const totalQuestions = examData.mcqs.length + examData.shortAnswers.length;
+            const containers = document.querySelectorAll('.question-container');
+
+            containers.forEach((container, idx) => {
+                const prevBtn = container.querySelector('.question-nav-buttons .btn-nav:first-child');
+                const nextBtn = container.querySelector('.question-nav-buttons .btn-nav:last-child');
+
+                if (prevBtn) prevBtn.disabled = idx === 0;
+                if (nextBtn) nextBtn.disabled = idx === totalQuestions - 1;
+            });
+        }
+
+        function showQuestion(idx) {
+            const containers = document.querySelectorAll('.question-container');
+            containers.forEach((c, i) => {
+                c.classList.toggle('active', i === idx);
+            });
+
+            examState.currentQuestion = idx;
+
+            // Update nav buttons
+            const navButtons = document.querySelectorAll('#questionNav button');
+            navButtons.forEach((btn, i) => {
+                btn.classList.toggle('current', i === idx);
+            });
+
+            // Scroll to top of content
+            document.querySelector('.content').scrollTop = 0;
+            saveExamState();
+        }
+
+        function nextQuestion() {
+            const totalQuestions = examData.mcqs.length + examData.shortAnswers.length;
+            if (examState.currentQuestion < totalQuestions - 1) {
+                showQuestion(examState.currentQuestion + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (examState.currentQuestion > 0) {
+                showQuestion(examState.currentQuestion - 1);
+            }
+        }
+
+        function showModelAnswer(key) {
+            examState.answers[`${key}-shown`] = true;
+            const modelDiv = document.getElementById(`model-${key}`);
+            modelDiv.classList.add('shown');
+            const btn = document.getElementById(`btn-${key}`);
+            btn.classList.add('shown');
+            btn.disabled = true;
+            saveExamState();
+        }
+
+        function setRating(key, rating) {
+            const prevRating = examState.answers[`${key}-rating`] || null;
+            examState.answers[`${key}-rating`] = rating;
+
+            // Update button states
+            const parent = document.getElementById(`model-${key}`);
+            parent.querySelectorAll('.rating-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+
+            // Wire into shared chapterRecallStats for adaptive quiz
+            const saIdx = parseInt(key.replace('sa-', ''));
+            const topic = examData.shortAnswers[saIdx]?.topic;
+            const ch = topicToChapter(topic);
+            const mapRating = r => r === 'got' ? 'knew' : r === 'partial' ? 'almost' : r === 'missed' ? 'missed' : null;
+            updateSharedRecallStats(ch, mapRating(prevRating), mapRating(rating));
+
+            saveExamState();
+        }
+
+        function topicToChapter(topic) {
+            const map = {
+                'DB Fundamentals': 'ch1', 'ER & Relational Model': 'ch1',
+                'SQL Basics': 'ch2i', 'Aggregates & Grouping': 'ch2ii',
+                'Joins': 'ch2iii', 'Set Operators & Subqueries': 'ch2iii',
+                'Normalization & FDs': 'ch3'
+            };
+            return map[topic] || 'ch1';
+        }
+
+        function updateSharedRecallStats(ch, prevKey, newKey) {
+            let stats;
+            try { stats = JSON.parse(localStorage.getItem('cs4318_chapterRecallStats')); } catch(e) {}
+            if (!stats) stats = {ch1:{knew:0,almost:0,missed:0},ch2i:{knew:0,almost:0,missed:0},ch2ii:{knew:0,almost:0,missed:0},ch2iii:{knew:0,almost:0,missed:0},ch3:{knew:0,almost:0,missed:0}};
+            if (!stats[ch]) stats[ch] = {knew:0,almost:0,missed:0};
+            if (prevKey && stats[ch][prevKey] !== undefined) stats[ch][prevKey] = Math.max(0, stats[ch][prevKey] - 1);
+            if (newKey && stats[ch][newKey] !== undefined) stats[ch][newKey]++;
+            localStorage.setItem('cs4318_chapterRecallStats', JSON.stringify(stats));
+            // Also update global
+            let g;
+            try { g = JSON.parse(localStorage.getItem('cs4318_recallStats')); } catch(e) {}
+            if (!g) g = {knew:0,almost:0,missed:0};
+            if (prevKey) g[prevKey] = Math.max(0, g[prevKey] - 1);
+            if (newKey) g[newKey]++;
+            localStorage.setItem('cs4318_recallStats', JSON.stringify(g));
+        }
+
+        function submitExam() {
+            if (!confirm('Are you sure you want to submit your exam? You cannot make changes after submitting.')) {
+                return;
+            }
+
+            clearInterval(examState.timerInterval);
+            calculateResults();
+            showResults();
+        }
+
+        function calculateResults() {
+            let mcqScore = 0;
+            const topicScores = {};
+            const reviewData = [];
+
+            // Score MCQs
+            examData.mcqs.forEach((q, idx) => {
+                const isCorrect = examState.answers[idx] === q.correct;
+                if (isCorrect) mcqScore++;
+
+                if (!topicScores[q.topic]) {
+                    topicScores[q.topic] = { correct: 0, total: 0 };
+                }
+                topicScores[q.topic].total++;
+                if (isCorrect) topicScores[q.topic].correct++;
+
+                // Wire MCQ result into shared recall stats
+                const ch = topicToChapter(q.topic);
+                updateSharedRecallStats(ch, null, isCorrect ? 'knew' : 'missed');
+
+                reviewData.push({
+                    number: idx + 1,
+                    type: 'MCQ',
+                    question: q.question,
+                    topic: q.topic,
+                    correct: isCorrect,
+                    userAnswer: q.options[examState.answers[idx]],
+                    correctAnswer: q.options[q.correct]
+                });
+            });
+
+            // Process short answers
+            examData.shortAnswers.forEach((q, saIdx) => {
+                const idx = examData.mcqs.length + saIdx;
+                const answerKey = `sa-${saIdx}`;
+                const rating = examState.answers[`${answerKey}-rating`];
+
+                if (!topicScores[q.topic]) {
+                    topicScores[q.topic] = { correct: 0, total: 0 };
+                }
+                topicScores[q.topic].total++;
+
+                const isCorrect = rating === 'got';
+                if (isCorrect) topicScores[q.topic].correct++;
+
+                reviewData.push({
+                    number: idx + 1,
+                    type: 'Short Answer',
+                    question: q.question,
+                    topic: q.topic,
+                    correct: isCorrect,
+                    userAnswer: examState.answers[answerKey] || '(No answer provided)',
+                    rating: rating || 'Not rated',
+                    modelAnswer: q.modelAnswer
+                });
+            });
+
+            examState.results = {
+                mcqScore: mcqScore,
+                totalMcq: examData.mcqs.length,
+                topicScores: topicScores,
+                reviewData: reviewData,
+                timestamp: new Date().toISOString()
+            };
+
+            saveExamState();
+        }
+
+        function showResults() {
+            document.getElementById('questionsContainer').style.display = 'none';
+            document.getElementById('resultsScreen').classList.add('active');
+
+            const results = examState.results;
+            const mcqPercent = Math.round((results.mcqScore / results.totalMcq) * 100);
+
+            // Show score
+            document.getElementById('finalScore').textContent = `${results.mcqScore} / ${results.totalMcq}`;
+
+            let message = '';
+            if (mcqPercent >= 90) message = 'Excellent performance!';
+            else if (mcqPercent >= 80) message = 'Good job!';
+            else if (mcqPercent >= 70) message = 'Solid understanding. Review the incorrect answers.';
+            else if (mcqPercent >= 60) message = 'Keep studying these topics.';
+            else message = 'Focus on your weak areas.';
+
+            document.getElementById('scoreMessage').textContent = `${mcqPercent}% on MCQs. ${message}`;
+
+            // Topic breakdown
+            const topicDiv = document.getElementById('topicBreakdown');
+            topicDiv.innerHTML = '';
+
+            Object.keys(results.topicScores).sort().forEach(topic => {
+                const scores = results.topicScores[topic];
+                const percent = Math.round((scores.correct / scores.total) * 100);
+
+                topicDiv.innerHTML += `
+                    <div class="topic-item">
+                        <div class="topic-name">${topic}</div>
+                        <div class="topic-score">${scores.correct} / ${scores.total} (${percent}%)</div>
+                    </div>
+                `;
+            });
+
+            // Review questions
+            const reviewDiv = document.getElementById('reviewList');
+            reviewDiv.innerHTML = '';
+
+            results.reviewData.forEach(item => {
+                const reviewClass = item.correct ? 'correct' : 'incorrect';
+                const statusText = item.correct ? '✓ Correct' : '✗ Incorrect';
+
+                let answerHTML = '';
+                if (item.type === 'MCQ') {
+                    answerHTML = `
+                        <div class="review-answer">
+                            <strong>Your answer:</strong> ${item.userAnswer}
+                        </div>
+                        ${!item.correct ? `<div class="review-answer"><strong>Correct answer:</strong> ${item.correctAnswer}</div>` : ''}
+                    `;
+                } else {
+                    answerHTML = `
+                        <div class="review-answer">
+                            <strong>Your answer:</strong> ${item.userAnswer}
+                        </div>
+                        <div class="review-answer">
+                            <strong>Rating:</strong> ${item.rating}
+                        </div>
+                        <div class="review-answer">
+                            <strong>Model answer:</strong><br>
+                            <code style="background: white; padding: 0.5rem; display: block; border-radius: 4px; margin-top: 0.5rem; white-space: pre-wrap; word-wrap: break-word;">${item.modelAnswer}</code>
+                        </div>
+                    `;
+                }
+
+                reviewDiv.innerHTML += `
+                    <div class="review-question ${reviewClass}">
+                        <div class="review-question-header">
+                            <div class="review-question-num">Q${item.number}: ${item.topic}</div>
+                            <div class="review-status ${reviewClass}">${statusText}</div>
+                        </div>
+                        <div class="review-answer"><strong>Question:</strong> ${item.question}</div>
+                        ${answerHTML}
+                    </div>
+                `;
+            });
+        }
+
+        function restartExam() {
+            clearInterval(examState.timerInterval);
+            examState = {
+                started: false,
+                currentQuestion: 0,
+                answers: {},
+                timeElapsed: 0,
+                timerInterval: null
+            };
+
+            document.getElementById('startScreen').style.display = 'block';
+            document.getElementById('questionsContainer').innerHTML = '';
+            document.getElementById('resultsScreen').classList.remove('active');
+
+            localStorage.removeItem('cs4318_exam_state');
+        }
+
+        function updateTimer() {
+            examState.timeElapsed++;
+
+            const hours = Math.floor(examState.timeElapsed / 3600);
+            const minutes = Math.floor((examState.timeElapsed % 3600) / 60);
+            const seconds = examState.timeElapsed % 60;
+
+            const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            document.getElementById('timer').textContent = timeStr;
+
+            saveExamState();
+        }
+
+        function saveExamState() {
+            localStorage.setItem('cs4318_exam_state', JSON.stringify(examState));
+        }
+
+        function loadExamState() {
+            const saved = localStorage.getItem('cs4318_exam_state');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                // Only restore if user wants to continue (optional - you could auto-restore)
+                // For now, we start fresh each time
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS4318 DBMS Interactive Study Guide</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f8fafa;
+  --card:#fff;
+  --primary:#2c3e50;
+  --accent:#ef6c00;
+  --text:#1a2332;
+  --text2:#5f6b7a;
+  --shadow:rgba(0,0,0,0.08);
+  --success:#4caf50;
+  --error:#f44336;
+  --radius:16px;
+  --ch1:#6a1b9a;
+  --ch2:#1565c0;
+  --ch3:#00897b;
+  --ch4:#e65100;
+  --ch5:#5d4037;
+  --border-color:#e0e0e0;
+}
+:root.dark-mode{
+  --bg:#1a1a2e;
+  --card:#16213e;
+  --primary:#e0e0e0;
+  --text:#e0e0e0;
+  --text2:#b0b0b0;
+  --shadow:rgba(0,0,0,0.4);
+  --border-color:#333;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.7;transition:background 0.3s, color 0.3s}
+.app{max-width:1100px;margin:0 auto;min-height:100vh;background:var(--card);border-radius:0 0 20px 20px;box-shadow:0 4px 20px var(--shadow);overflow:hidden;transition:background 0.3s, box-shadow 0.3s}
+nav{background:linear-gradient(90deg,#2c3e50,#34495e);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.dark-mode nav{background:linear-gradient(90deg,#0f1419,#1a1f2e)}
+.nav-title{font-size:18px;font-weight:700;color:#fff}
+.nav-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nb{padding:8px 16px;background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;transition:all .25s;min-height:40px}
+.nb:hover{background:rgba(255,255,255,.22);transform:translateY(-1px)}
+.nb.active{background:linear-gradient(135deg,#ef6c00,#f57c00);box-shadow:0 3px 10px rgba(239,108,0,.4)}
+.theme-toggle{padding:8px 12px;background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:16px;transition:all .25s}
+.theme-toggle:hover{background:rgba(255,255,255,.22)}
+.settings-dropdown{position:relative;display:inline-block}
+.settings-btn{padding:8px 12px;background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:16px;transition:all .25s}
+.settings-btn:hover{background:rgba(255,255,255,.22)}
+.dropdown-menu{display:none;position:absolute;right:0;top:100%;background:var(--card);border:1px solid var(--border-color);border-radius:8px;box-shadow:0 4px 12px var(--shadow);z-index:2000;min-width:200px}
+.dropdown-menu.show{display:block}
+.dropdown-menu button{display:block;width:100%;text-align:left;padding:12px 16px;background:none;border:none;color:var(--text);cursor:pointer;font-size:14px;transition:background 0.2s}
+.dropdown-menu button:hover{background:var(--shadow)}
+.dropdown-menu button:first-child{border-radius:8px 8px 0 0}
+.dropdown-menu button:last-child{border-radius:0 0 8px 8px}
+.main{padding:40px;overflow-y:auto;transition:background 0.3s}
+.page{display:none}.page.active{display:block}
+
+/* Home */
+.hero{text-align:center;padding:30px 0 20px}
+.hero h1{font-size:40px;font-weight:800;color:var(--primary);letter-spacing:-.5px}
+.hero p{font-size:17px;color:var(--text2);margin-top:8px}
+.hero-stats{display:flex;gap:20px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.stat-card{background:var(--shadow);border-radius:12px;padding:20px;text-align:center;min-width:120px}
+.stat-card .num{font-size:28px;font-weight:800;color:var(--accent)}
+.stat-card .lbl{font-size:13px;color:var(--text2);margin-top:6px}
+
+/* Ch Headers */
+.ch-header{padding:20px;background:linear-gradient(135deg,rgba(44,62,80,0.08),rgba(239,108,0,0.04));border-left:4px solid var(--primary);border-radius:8px;margin-bottom:24px}
+.ch-header h2{font-size:24px;margin-bottom:6px;color:var(--primary)}
+.ch-header p{color:var(--text2);font-size:14px}
+.dark-mode .ch-header{background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(239,108,0,0.08))}
+
+/* Accordion */
+.acc{border-bottom:1px solid var(--border-color);margin-bottom:20px}
+.acc-btn{width:100%;padding:16px;background:none;border:none;text-align:left;cursor:pointer;font-size:16px;font-weight:600;color:var(--primary);display:flex;justify-content:space-between;align-items:center;transition:background 0.2s}
+.acc-btn:hover{background:var(--shadow)}
+.acc-btn .arrow{display:inline-block;transition:transform 0.3s}
+.acc-btn.open .arrow{transform:rotate(180deg)}
+.acc-body{display:none;max-height:0;overflow:hidden}
+.acc-body.open{display:block;max-height:none}
+.acc-inner{padding:0 16px 20px;color:var(--text)}
+.acc-inner p{margin-bottom:16px;color:var(--text2)}
+.acc-inner strong{color:var(--primary)}
+
+/* Brain Dump */
+.brain-dump{background:linear-gradient(135deg,#fefcfd,#f5f9ff);border:2px solid #e8d7f1;border-radius:12px;padding:20px;margin-bottom:30px}
+.dark-mode .brain-dump{background:linear-gradient(135deg,#2a1f3d,#1f2a3d);border-color:#3d2f4d}
+.brain-dump-header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.brain-dump-icon{font-size:24px}
+.brain-dump-header h4{font-size:16px;font-weight:600;color:var(--primary)}
+.brain-dump textarea{width:100%;height:120px;padding:12px;border:1px solid #ddd;border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;color:var(--text);background:var(--card)}
+.dark-mode .brain-dump textarea{border-color:#444;background:#1a1a2e}
+.brain-dump-footer{margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.bd-submit{padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;transition:opacity 0.2s}
+.bd-submit:hover{opacity:0.9}
+.bd-hint{font-size:12px;color:var(--text2);font-style:italic}
+.bd-done{display:none;font-size:12px;color:var(--success);font-weight:600}
+
+/* SQL & Code */
+.sql{background:#f5f5f5;padding:16px;border-radius:8px;margin:16px 0;font-family:'Courier New',monospace;font-size:13px;overflow-x:auto;color:#333;border-left:4px solid var(--accent)}
+.dark-mode .sql{background:#1f1f2e;color:#e0e0e0;border-color:#ff9800}
+.sql .kw{color:#0066cc;font-weight:600}
+.dark-mode .sql .kw{color:#64b5f6}
+.sql .cm{color:#666;font-style:italic}
+.dark-mode .sql .cm{color:#999}
+.sql .str{color:#d73a49}
+.dark-mode .sql .str{color:#f08080}
+
+/* Recall & Confidence */
+.recall{background:linear-gradient(135deg,rgba(239,108,0,0.06),rgba(239,108,0,0.02));padding:16px;border-radius:8px;margin:0 0 20px 0;border-left:4px solid var(--accent);cursor:pointer;transition:all 0.2s;max-height:90px;overflow:hidden}
+.dark-mode .recall{background:linear-gradient(135deg,rgba(239,108,0,0.12),rgba(239,108,0,0.04))}
+.recall.show{max-height:none}
+.recall .q-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--accent);margin-bottom:6px}
+.recall .q{font-weight:600;color:var(--primary);margin-bottom:0}
+.recall.show .q{margin-bottom:12px}
+.recall .a{display:none;color:var(--text);margin-bottom:12px;line-height:1.6;padding-top:12px;border-top:1px dashed rgba(0,0,0,0.1)}
+.dark-mode .recall .a{border-top-color:rgba(255,255,255,0.1)}
+.recall.show .a{display:block}
+.confidence{display:none;gap:8px;flex-wrap:wrap;margin-top:12px}
+.recall.show .confidence{display:flex}
+.cf{padding:6px 12px;background:rgba(0,0,0,0.08);border:1px solid transparent;border-radius:6px;cursor:pointer;font-size:13px;transition:all 0.2s;color:var(--text)}
+.cf:hover{background:rgba(0,0,0,0.12)}
+.cf.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.conf-label{font-size:12px;color:var(--text2);font-weight:600}
+.details-label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;padding-top:4px;border-top:1px solid var(--border-color)}
+
+/* MCQ */
+.mcq{border-top:4px solid;padding:20px;margin-bottom:20px;border-radius:8px;background:var(--shadow)}
+.dark-mode .mcq{background:rgba(255,255,255,0.04)}
+.mcq-q{font-weight:600;margin-bottom:16px;color:var(--primary);font-size:15px}
+.mcq-opts{display:flex;flex-direction:column;gap:10px}
+.opt{padding:12px;background:var(--card);border:2px solid var(--border-color);border-radius:6px;text-align:left;cursor:pointer;font-size:14px;color:var(--text);transition:all 0.2s}
+.opt:hover{border-color:var(--primary);background:var(--shadow)}
+.opt.correct{background:var(--success);color:#fff;border-color:var(--success)}
+.opt.wrong{background:var(--error);color:#fff;border-color:var(--error)}
+.opt.disabled{pointer-events:none;opacity:0.6}
+.expl{display:none;margin-top:12px;padding:12px;background:rgba(0,0,0,0.04);border-radius:6px;font-size:13px;color:var(--text2);border-left:3px solid var(--text2)}
+.expl.show{display:block}
+
+/* Data Table */
+.data-tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;background:var(--card)}
+.dark-mode .data-tbl{background:#0f1419}
+.data-tbl th{background:var(--primary);color:var(--card);padding:12px;text-align:left;font-weight:600}
+.dark-mode .data-tbl th{background:#2a3f5f}
+.data-tbl td{padding:12px;border-bottom:1px solid var(--border-color)}
+.tbl-ch4 th{background:var(--ch4)}
+
+/* Flashcards */
+.leitner-visual{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.leitner-box{background:linear-gradient(135deg,var(--shadow),rgba(0,0,0,0.04));border:2px solid var(--border-color);border-radius:8px;padding:16px;text-align:center;flex:1;min-width:100px;font-weight:600;color:var(--primary)}
+.leitner-box.lb1{border-color:#f44336}
+.leitner-box.lb2{border-color:#ff9800}
+.leitner-box.lb3{border-color:#4caf50}
+.fc-controls{display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.fc-progress{display:flex;gap:16px;flex-wrap:wrap}
+.fc-progress span{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text2)}
+.box-dot{width:12px;height:12px;border-radius:50%}
+.box-dot.box1{background:#f44336}
+.box-dot.box2{background:#ff9800}
+.box-dot.box3{background:#4caf50}
+.fc-container{perspective:1000px;height:300px;margin-bottom:24px;cursor:pointer}
+.fc{width:100%;height:100%;position:relative;transition:transform 0.6s;transform-style:preserve-3d;background:var(--shadow);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:30px;backface-visibility:hidden;border-radius:12px;text-align:center;font-size:18px;color:var(--text);line-height:1.6}
+.fc-front{background:linear-gradient(135deg,var(--primary),#34495e);color:#fff;z-index:2}
+.dark-mode .fc-front{background:linear-gradient(135deg,#2a3f5f,#1f2a3d)}
+.fc-back{background:linear-gradient(135deg,var(--accent),#f57c00);color:#fff;transform:rotateY(180deg)}
+.dark-mode .fc-back{background:linear-gradient(135deg,#ff6f00,#e65100)}
+.fc-back pre{color:#fff;text-align:left}
+.fc-nav{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.fc-btn{padding:12px 20px;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:14px;transition:all 0.2s;color:#fff}
+.fc-again{background:#f44336}
+.fc-again:hover{background:#d32f2f}
+.fc-hard{background:#ff9800}
+.fc-hard:hover{background:#f57c00}
+.fc-easy{background:#4caf50}
+.fc-easy:hover{background:#388e3c}
+.fc-counter{text-align:center;margin-bottom:16px;font-size:14px;color:var(--text2);font-weight:600}
+.fc-hint{color:var(--text2);font-size:13px}
+
+/* Quiz */
+.quiz-setup{padding:20px}
+.quiz-setup h2{color:var(--primary);margin-bottom:16px}
+.quiz-filters{display:flex;flex-direction:column;gap:10px;margin:20px 0;padding:16px;background:var(--shadow);border-radius:8px}
+.quiz-filters label{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text)}
+.quiz-count{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}
+.quiz-count button{padding:10px 16px;background:var(--shadow);border:2px solid transparent;border-radius:6px;cursor:pointer;color:var(--text);font-weight:600;transition:all 0.2s}
+.quiz-count button:hover{border-color:var(--primary)}
+.quiz-count button.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.quiz-start{padding:12px 24px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:15px;transition:opacity 0.2s}
+.quiz-start:hover{opacity:0.9}
+.quiz-header{display:flex;justify-content:space-between;margin-bottom:16px;font-weight:600;color:var(--text2)}
+.quiz-progress{height:4px;background:var(--shadow);border-radius:2px;margin-bottom:20px;overflow:hidden}
+.quiz-progress .fill{height:100%;background:var(--accent);transition:width 0.3s}
+.quiz-q{font-size:18px;font-weight:600;margin-bottom:20px;color:var(--primary)}
+.quiz-opt{width:100%;padding:14px;margin-bottom:10px;background:var(--shadow);border:2px solid var(--border-color);border-radius:6px;text-align:left;cursor:pointer;font-size:14px;color:var(--text);transition:all 0.2s}
+.quiz-opt:hover{border-color:var(--primary)}
+.quiz-opt.correct{background:var(--success);color:#fff;border-color:var(--success)}
+.quiz-opt.wrong{background:var(--error);color:#fff;border-color:var(--error)}
+.quiz-next{display:none;padding:12px 24px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;margin-top:12px}
+.quiz-score{font-size:64px;font-weight:800;color:var(--accent);margin:20px 0}
+.quiz-score.great{color:var(--success)}
+.quiz-score.ok{color:#ff9800}
+.quiz-score.bad{color:var(--error)}
+.review-item{padding:16px;margin-bottom:12px;border-left:4px solid var(--border-color);background:var(--shadow);border-radius:4px;font-size:14px}
+.review-item.ri-correct{border-color:var(--success)}
+.review-item.ri-wrong{border-color:var(--error)}
+
+/* Pomodoro Timer */
+.pomodoro-widget{position:fixed;bottom:20px;left:20px;background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:16px;box-shadow:0 4px 12px var(--shadow);z-index:999;min-width:140px}
+.pomodoro-widget.collapsed{min-width:auto}
+.pom-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pom-title{font-weight:600;color:var(--primary);font-size:13px}
+.pom-toggle{background:none;border:none;color:var(--accent);cursor:pointer;font-size:16px;padding:0}
+.pom-display{font-size:24px;font-weight:800;color:var(--accent);text-align:center;margin-bottom:12px;font-family:'Courier New',monospace}
+.pomodoro-widget.collapsed .pom-display{display:none}
+.pomodoro-widget.collapsed .pom-controls{display:none}
+.pom-controls{display:flex;gap:8px;flex-wrap:wrap}
+.pom-btn{padding:6px 10px;background:var(--accent);color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;transition:opacity 0.2s}
+.pom-btn:hover{opacity:0.9}
+.pom-status{font-size:12px;color:var(--text2);text-align:center;margin-top:8px}
+
+/* Recall Pill */
+#recall-pill{position:fixed;bottom:20px;right:20px;background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:16px;box-shadow:0 4px 12px var(--shadow);z-index:999;min-width:120px;text-align:center}
+.rp-label{font-size:11px;color:var(--text2);font-weight:600;margin-bottom:8px}
+.rp-stat{display:flex;gap:8px;margin-bottom:6px;font-size:13px;color:var(--text);font-weight:600}
+.rp-stat span:first-child{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:768px){
+  .main{padding:20px}
+  .hero h1{font-size:28px}
+  .hero-stats{gap:10px}
+  .stat-card{min-width:100px}
+  .fc-controls{flex-direction:column;align-items:stretch}
+  .pomodoro-widget{bottom:10px;left:10px}
+  #recall-pill{bottom:10px;right:10px}
+}
+
+/* Shortcuts hint */
+.shortcuts-hint{font-size:12px;color:var(--text2);margin-top:12px;padding:8px;background:var(--shadow);border-radius:4px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<nav>
+  <div class="nav-title">📚 CS4318 Study Guide</div>
+  <div class="nav-btns">
+    <button class="nb active" onclick="showPage('home',event)">Home</button>
+    <button class="nb" onclick="showPage('ch1',event)">Ch 1</button>
+    <button class="nb" onclick="showPage('ch2i',event)">Ch 2-I</button>
+    <button class="nb" onclick="showPage('ch2ii',event)">Ch 2-II</button>
+    <button class="nb" onclick="showPage('ch2iii',event)">Ch 2-III</button>
+    <button class="nb" onclick="showPage('ch3',event)">Ch 3</button>
+    <button class="nb" onclick="showPage('flash',event)">Flashcards</button>
+    <button class="nb" onclick="showPage('quiz',event)">Quiz</button>
+    <button class="theme-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">🌙</button>
+    <div class="settings-dropdown">
+      <button class="settings-btn" onclick="toggleSettings()" title="Settings">⚙</button>
+      <div class="dropdown-menu" id="settings-menu">
+        <button onclick="resetFlashcardProgress()">Reset Flashcard Progress</button>
+        <button onclick="resetRecallScores()">Reset Recall Scores</button>
+        <button onclick="resetQuizHistory()">Reset Quiz History</button>
+        <button onclick="resetBrainDumps()">Reset Brain Dumps</button>
+        <button onclick="resetEverything()">Reset Everything</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- HOME PAGE -->
+<div id="home" class="page active">
+<div class="hero">
+  <h1>Database Management Systems</h1>
+  <p>Interactive study guide for CS4318 with active recall, spaced repetition, and quiz mode. Covers Ch 1&ndash;3 including normalization &amp; FDs.</p>
+</div>
+<div class="hero-stats">
+  <div class="stat-card">
+    <div class="num" id="masteryPct">0%</div>
+    <div class="lbl">Flashcard Mastery</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" id="recallCount">0</div>
+    <div class="lbl">Recalls Rated</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" id="quizzesTaken">0</div>
+    <div class="lbl">Quizzes Taken</div>
+  </div>
+</div>
+<div style="margin-top:40px;padding:20px;background:var(--shadow);border-radius:12px">
+  <h3 style="color:var(--primary);margin-bottom:12px">How to Use</h3>
+  <p style="color:var(--text2);margin-bottom:12px">1. <strong>Open a topic</strong> and try the recall question first &mdash; attempt to answer before looking</p>
+  <p style="color:var(--text2);margin-bottom:12px">2. <strong>Reveal the answer</strong> by clicking the question, then rate your confidence honestly</p>
+  <p style="color:var(--text2);margin-bottom:12px">3. <strong>Review the details</strong> below to reinforce or correct your understanding</p>
+  <p style="color:var(--text2);margin-bottom:12px">4. <strong>Study flashcards</strong> with spaced repetition (Leitner system)</p>
+  <p style="color:var(--text2)">5. <strong>Take quizzes</strong> to test your knowledge across chapters</p>
+</div>
+</div>
+
+<!-- CHAPTER 1 -->
+<div id="ch1" class="page">
+<div class="brain-dump">
+<div class="brain-dump-header">
+<div class="brain-dump-icon">✍</div>
+<h4>Brain Dump &mdash; Ch 1: Intro to Databases</h4>
+</div>
+<p>Before reading, write everything you already know. Try: What is a database? &bull; Primary keys? &bull; What problem do databases solve?</p>
+<textarea id="bd-ch1" placeholder="Start typing what you remember... (don't look down yet!)"></textarea>
+<div class="brain-dump-footer">
+<button class="bd-submit" onclick="brainDumpDone(this)">Done &rarr; Start Reading</button>
+<span class="bd-hint">The act of retrieval, even imperfect, strengthens memory.</span>
+<span class="bd-done">&#10003; Great! Now compare with the notes below.</span>
+</div>
+</div>
+<div class="ch-header h1"><h2>Chapter 1: Introduction to Databases</h2><p>What are databases, why they matter, and key concepts like tables, rows, columns, and keys</p></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">What is a Database? <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What is the primary purpose of a database?</div>
+<div class="a">To help people track things of interest to them. It stores data and relationships between data in an organized way.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p>A <strong>database</strong> is an organized collection of data stored on a computer, designed to help people track things of interest to them. It stores both the data and the relationships between data.</p>
+<p><strong>Key advantages over file-based systems:</strong></p>
+<ul style="margin-left:20px;margin-bottom:12px">
+<li>Reduces data <strong>redundancy</strong> (duplicate data)</li>
+<li>Prevents <strong>data inconsistency</strong> (conflicting copies)</li>
+<li>Allows many users to access data simultaneously</li>
+<li>Provides <strong>security</strong> and access control</li>
+<li>Enables complex <strong>queries</strong> across related data</li>
+</ul>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Tables, Rows, Columns, and Keys <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What is the difference between a primary key and a foreign key?</div>
+<div class="a"><strong>Primary key</strong> uniquely identifies rows in its own table. <strong>Foreign key</strong> references the primary key of another table, creating relationships between tables.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>Table:</strong> A collection of related data organized into rows and columns (like a spreadsheet).</p>
+<p><strong>Row (Record):</strong> A single instance of the thing you're tracking. Each row represents one occurrence.</p>
+<p><strong>Column (Field):</strong> An attribute or property of the data. All values in a column are of the same type.</p>
+<p><strong>Primary Key:</strong> A column (or set of columns) that uniquely identifies each row. Every table must have exactly one primary key.</p>
+<p><strong>Foreign Key:</strong> A column that references the primary key of another table, creating a link between tables.</p>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Relational vs Non-Relational Databases <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What are the two categories of databases?</div>
+<div class="a">1) <strong>Relational databases</strong> use structured tables (SQL). 2) <strong>Non-relational databases</strong> store unstructured data at scale (Big Data / NoSQL).</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>Relational Databases (SQL):</strong> Data organized in structured tables with clear relationships. Examples: MySQL, PostgreSQL, Oracle, SQL Server.</p>
+<p><strong>Non-Relational Databases (NoSQL):</strong> Big Data systems that store unstructured data (documents, graphs, key-value pairs). Examples: MongoDB, Cassandra, Neo4j.</p>
+</div></div></div>
+
+<h3 style="margin:30px 0 16px;font-size:20px;color:var(--primary)">Practice Questions &mdash; Chapter 1</h3>
+<div id="ch1-mcqs"></div>
+</div>
+
+<!-- CHAPTER 2-I -->
+<div id="ch2i" class="page">
+<div class="brain-dump">
+<div class="brain-dump-header">
+<div class="brain-dump-icon">✍</div>
+<h4>Brain Dump &mdash; Ch 2-I: SQL Basics</h4>
+</div>
+<p>Before reading, write everything you know about SQL. Try: What does SQL stand for? &bullet; SELECT statement? &bullet; LIKE wildcards? &bullet; ORDER BY?</p>
+<textarea id="bd-ch2i" placeholder="Start typing what you remember... (don't look down yet!)"></textarea>
+<div class="brain-dump-footer">
+<button class="bd-submit" onclick="brainDumpDone(this)">Done &rarr; Start Reading</button>
+<span class="bd-hint">The act of retrieval, even imperfect, strengthens memory.</span>
+<span class="bd-done">&#10003; Great! Now compare with the notes below.</span>
+</div>
+</div>
+<div class="ch-header h2"><h2>Chapter 2-I: SQL Basics</h2><p>SELECT, WHERE, LIKE wildcards, DISTINCT, ORDER BY, GROUP BY, aggregate functions, IN operator</p></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">What is SQL? <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What does SQL stand for and who invented it?</div>
+<div class="a"><strong>SQL = Structured Query Language</strong>. Originally SEQUEL, defined by D. Chamberlin at IBM in 1974.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>SQL</strong> = Structured Query Language. A standardized language for querying and managing relational databases.</p>
+<p>Originally called <strong>SEQUEL</strong> (Structured English Query Language), defined by D. Chamberlin at IBM in 1974. Renamed to SQL for legal reasons.</p>
+<p>SQL is a <strong>data sublanguage</strong> (not a complete programming language) used primarily for <strong>DML</strong> (Data Manipulation Language) — querying, inserting, updating, deleting data.</p>
+<p><strong>SQL Dialects</strong> are vendor-specific implementations: MySQL, PostgreSQL, PL/SQL (Oracle), SQL Server (Microsoft), SQLite.</p>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">SELECT Statement & DISTINCT <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What does SELECT DISTINCT do?</div>
+<div class="a">It removes duplicate rows from query results, showing only unique values.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p>The <strong>SELECT</strong> statement retrieves data from a table:</p>
+<div class="sql"><span class="kw">SELECT</span> Buyer, Department<br><span class="kw">FROM</span> SKU_DATA;</div>
+<p><strong>SELECT DISTINCT</strong> removes duplicate rows from results:</p>
+<div class="sql"><span class="kw">SELECT DISTINCT</span> Department<br><span class="kw">FROM</span> SKU_DATA;</div>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">WHERE Clause & LIKE Wildcards <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What is the difference between % and _ in LIKE?</div>
+<div class="a"><strong>%</strong> matches any sequence of characters (zero or more). <strong>_</strong> matches exactly one character.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p>The <strong>WHERE</strong> clause filters rows based on conditions:</p>
+<div class="sql"><span class="kw">SELECT</span> * <span class="kw">FROM</span> RETAIL_ORDER<br><span class="kw">WHERE</span> OrderYear = 2020;</div>
+<p><strong>LIKE</strong> operator uses two wildcards:</p>
+<ul style="margin-left:20px;margin-bottom:12px">
+<li><strong>%</strong> matches any sequence of characters (zero or more)</li>
+<li><strong>_</strong> matches exactly one character</li>
+</ul>
+<div class="sql"><span class="kw">WHERE</span> SKU_Description <span class="kw">LIKE</span> <span class="str">'2020%'</span>  <span class="cm">-- starts with '2020'</span><br><span class="kw">WHERE</span> SKU_Description <span class="kw">LIKE</span> <span class="str">'%ball'</span>  <span class="cm">-- ends with 'ball'</span><br><span class="kw">WHERE</span> SKU_Description <span class="kw">LIKE</span> <span class="str">'_reen'</span>  <span class="cm">-- exactly 5 chars, ends with 'reen'</span></div>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">ORDER BY, GROUP BY, and Aggregates <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">In GROUP BY, what rule applies to non-aggregate columns in SELECT?</div>
+<div class="a">Every column in SELECT that is NOT inside an aggregate function must appear in the GROUP BY clause.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>ORDER BY</strong> sorts results. Default is ascending (ASC). Use DESC for descending:</p>
+<div class="sql"><span class="kw">SELECT</span> * <span class="kw">FROM</span> SKU_DATA<br><span class="kw">ORDER BY</span> Buyer <span class="kw">DESC</span>;</div>
+<p><strong>GROUP BY</strong> groups rows by one or more columns, often used with aggregate functions:</p>
+<div class="sql"><span class="kw">SELECT</span> Department, <span class="kw">COUNT</span>(*)<br><span class="kw">FROM</span> SKU_DATA<br><span class="kw">GROUP BY</span> Department;</div>
+<p><strong>Aggregate functions:</strong></p>
+<ul style="margin-left:20px;margin-bottom:12px">
+<li><strong>COUNT(*)</strong> — counts all rows (including NULLs)</li>
+<li><strong>COUNT(column)</strong> — counts non-NULL values in that column</li>
+<li><strong>SUM(column)</strong> — adds all numeric values</li>
+<li><strong>AVG(column)</strong> — calculates average of numeric values</li>
+<li><strong>MIN/MAX(column)</strong> — finds minimum or maximum value</li>
+</ul>
+</div></div></div>
+
+<h3 style="margin:30px 0 16px;font-size:20px;color:var(--primary)">Practice Questions &mdash; Chapter 2-I</h3>
+<div id="ch2i-mcqs"></div>
+</div>
+
+<!-- CHAPTER 2-II -->
+<div id="ch2ii" class="page">
+<div class="brain-dump">
+<div class="brain-dump-header">
+<div class="brain-dump-icon">✍</div>
+<h4>Brain Dump &mdash; Ch 2-II: Aggregates & Joins</h4>
+</div>
+<p>Before reading, write everything you remember. Try: HAVING vs WHERE? &bull; Aggregate functions? &bullet; JOIN syntax? &bullet; SQL execution order?</p>
+<textarea id="bd-ch2ii" placeholder="Start typing what you remember... (don't look down yet!)"></textarea>
+<div class="brain-dump-footer">
+<button class="bd-submit" onclick="brainDumpDone(this)">Done &rarr; Start Reading</button>
+<span class="bd-hint">The act of retrieval, even imperfect, strengthens memory.</span>
+<span class="bd-done">&#10003; Great! Now compare with the notes below.</span>
+</div>
+</div>
+<div class="ch-header h3"><h2>Chapter 2-II: Aggregates & Joins</h2><p>WHERE vs HAVING, explicit vs implicit joins, table aliases, functional dependencies, subqueries</p></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">SQL Execution Order <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">WHERE vs HAVING: which one executes first and what does each filter?</div>
+<div class="a"><strong>WHERE</strong> executes FIRST &mdash; it filters individual rows BEFORE grouping. <strong>HAVING</strong> executes AFTER GROUP BY &mdash; it filters entire groups. You cannot use aggregate functions in WHERE.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p>SQL queries execute in this order (not the order you write them):</p>
+<div class="sql"><span class="kw">FROM</span> &rarr; <span class="kw">WHERE</span> &rarr; <span class="kw">GROUP BY</span> &rarr; <span class="kw">HAVING</span> &rarr; <span class="kw">SELECT</span> &rarr; <span class="kw">ORDER BY</span>
+</div>
+<p>This means: 1) Get the table, 2) Filter individual rows with WHERE, 3) Group remaining rows, 4) Filter groups with HAVING, 5) Select columns, 6) Sort results.</p>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Subqueries <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">Can you use ORDER BY inside a subquery?</div>
+<div class="a">Generally <strong>no</strong>. ORDER BY is not allowed in subqueries in most SQL implementations because subqueries return a set of values (which has no inherent order). ORDER BY should only be used in the outermost query.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p>A <strong>subquery</strong> is a query nested inside another query. Used with IN, NOT IN, EXISTS, and comparison operators.</p>
+<div class="sql"><span class="kw">SELECT DISTINCT</span> Buyer<br><span class="kw">FROM</span> SKU_DATA<br><span class="kw">WHERE</span> SKU <span class="kw">IN</span> (<span class="kw">SELECT</span> SKU <span class="kw">FROM</span> CATALOG_SKU_2020);</div>
+<p>This finds buyers responsible for products in the 2020 catalog. The inner query returns a list of SKUs, and the outer query finds buyers whose SKU is in that list.</p>
+<p><strong>NOT IN</strong> subquery &mdash; products in 2020 catalog but NOT in 2021:</p>
+<div class="sql"><span class="kw">SELECT</span> SKU, SKU_Description<br><span class="kw">FROM</span> CATALOG_SKU_2020<br><span class="kw">WHERE</span> SKU <span class="kw">NOT IN</span> (<span class="kw">SELECT</span> SKU <span class="kw">FROM</span> CATALOG_SKU_2021);</div>
+</div></div></div>
+
+<h3 style="margin:30px 0 16px;font-size:20px;color:var(--primary)">Practice Questions &mdash; Chapter 2-II</h3>
+<div id="ch2ii-mcqs"></div>
+</div>
+
+<!-- CHAPTER 2-III -->
+<div id="ch2iii" class="page">
+<div class="brain-dump">
+<div class="brain-dump-header">
+<div class="brain-dump-icon">✍</div>
+<h4>Brain Dump &mdash; Ch 2-III: Joins & Sets</h4>
+</div>
+<p>Before reading, write everything you already know. Try: Explicit vs implicit join syntax? &bull; What does LEFT JOIN do with non-matching rows? &bull; UNION vs UNION ALL?</p>
+<textarea id="bd-ch2iii" placeholder="Start typing what you remember... (don't look down yet!)"></textarea>
+<div class="brain-dump-footer">
+<button class="bd-submit" onclick="brainDumpDone(this)">Done &rarr; Start Reading</button>
+<span class="bd-hint">The act of retrieval, even imperfect, strengthens memory.</span>
+<span class="bd-done">&#10003; Great! Now compare with the notes below.</span>
+</div>
+</div>
+<div class="ch-header h4"><h2>Chapter 2-III: Joins &amp; Set Operators</h2><p>Explicit/implicit joins, outer joins, self-joins, UNION, INTERSECT, EXCEPT</p></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Implicit vs Explicit Joins <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What is the advantage of explicit joins over implicit joins?</div>
+<div class="a">Explicit joins (JOIN...ON) <strong>separate join conditions from filter conditions</strong>, making queries clearer and less error-prone. With implicit joins, accidentally omitting a WHERE condition creates an unintended cross join.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>Implicit join</strong> (old style) uses WHERE clause:</p>
+<div class="sql"><span class="kw">SELECT</span> Buyer, ExtendedPrice<br><span class="kw">FROM</span> SKU_DATA, ORDER_ITEM<br><span class="kw">WHERE</span> SKU_DATA.SKU = ORDER_ITEM.SKU;</div>
+<p><strong>Explicit join</strong> (preferred, clearer) uses JOIN...ON:</p>
+<div class="sql"><span class="kw">SELECT</span> Buyer, ExtendedPrice<br><span class="kw">FROM</span> SKU_DATA <span class="kw">JOIN</span> ORDER_ITEM<br>  <span class="kw">ON</span> SKU_DATA.SKU = ORDER_ITEM.SKU;</div>
+<p>Both produce the same result. Explicit joins are preferred because they separate join conditions from filter conditions.</p>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Outer Joins <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What happens to non-matching rows in a LEFT OUTER JOIN?</div>
+<div class="a">Non-matching rows from the <strong>left table</strong> are still included in the result, but all columns from the <strong>right table</strong> will be <strong>NULL</strong> for those rows.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>LEFT OUTER JOIN:</strong> Returns ALL rows from the <strong>left</strong> table plus matching rows from the right. Non-matching rows get NULL for right-side columns.</p>
+<p><strong>RIGHT OUTER JOIN:</strong> Returns ALL rows from the <strong>right</strong> table plus matching rows from the left.</p>
+<div class="sql"><span class="kw">SELECT</span> C.CustomerName, O.OrderNumber<br><span class="kw">FROM</span> CUSTOMER C <span class="kw">LEFT JOIN</span> ORDERS O<br>  <span class="kw">ON</span> C.CustomerID = O.CustomerID;<br><span class="cm">-- Shows ALL customers, even those with no orders (NULL for OrderNumber)</span></div>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Set Operators: UNION, INTERSECT, EXCEPT <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What is the difference between UNION and UNION ALL?</div>
+<div class="a"><strong>UNION</strong> combines results and <strong>removes duplicate rows</strong>. <strong>UNION ALL</strong> combines results and <strong>keeps all duplicates</strong>. UNION ALL is faster since it doesn't need to check for duplicates.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<table class="data-tbl tbl-ch4">
+<tr><th>Operator</th><th>Description</th><th>Duplicates</th></tr>
+<tr><td>UNION</td><td>Combines results from two queries</td><td>Removed</td></tr>
+<tr><td>UNION ALL</td><td>Combines results from two queries</td><td>Kept</td></tr>
+<tr><td>INTERSECT</td><td>Only rows in BOTH queries</td><td>Removed</td></tr>
+<tr><td>EXCEPT</td><td>Rows in first query but NOT second</td><td>Removed</td></tr>
+</table>
+<p><strong>Requirement:</strong> Both queries must have the <strong>same number and type of columns</strong>.</p>
+<div class="sql"><span class="cm">-- Products available in 2020 OR 2021</span><br><span class="kw">SELECT</span> SKU, SKU_Description <span class="kw">FROM</span> CATALOG_SKU_2020<br><span class="kw">UNION</span><br><span class="kw">SELECT</span> SKU, SKU_Description <span class="kw">FROM</span> CATALOG_SKU_2021;</div>
+</div></div></div>
+
+<h3 style="margin:30px 0 16px;font-size:20px;color:var(--primary)">Practice Questions &mdash; Chapter 2-III</h3>
+<div id="ch2iii-mcqs"></div>
+</div>
+
+<!-- CHAPTER 3: NORMALIZATION & FUNCTIONAL DEPENDENCIES -->
+<div id="ch3" class="page">
+<div class="brain-dump">
+<div class="brain-dump-header">
+<div class="brain-dump-icon">✍</div>
+<h4>Brain Dump &mdash; Ch 3: Normalization &amp; Functional Dependencies</h4>
+</div>
+<p>Before reading, write everything you know. Try: What is a functional dependency? &bull; What are the normal forms? &bull; What are update anomalies? &bull; What makes a key "candidate"?</p>
+<textarea id="bd-ch3" placeholder="Start typing what you remember... (don't look down yet!)"></textarea>
+<div class="brain-dump-footer">
+<button class="bd-submit" onclick="brainDumpDone(this)">Done &rarr; Start Reading</button>
+<span class="bd-hint">The act of retrieval, even imperfect, strengthens memory.</span>
+<span class="bd-done">&#10003; Great! Now compare with the notes below.</span>
+</div>
+</div>
+<div class="ch-header h3"><h2>Chapter 3: Normalization &amp; Functional Dependencies</h2><p>Functional dependencies, candidate/primary/surrogate keys, normal forms (1NF&ndash;BCNF), update anomalies</p></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Functional Dependencies (FDs) <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What does the notation A &rarr; B mean? Give an example.</div>
+<div class="a"><strong>A &rarr; B</strong> means each value of A determines exactly one value of B. Example: <strong>SSN &rarr; Name</strong> &mdash; each SSN is associated with exactly one name. A is the <em>determinant</em>.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p>A <strong>functional dependency (FD)</strong> is a constraint between two sets of attributes: if <strong>A &rarr; B</strong>, then for every pair of tuples where A values are the same, the B values must also be the same.</p>
+<p><strong>Determinant:</strong> The attribute(s) on the left side of the arrow (A in A &rarr; B).</p>
+<p><strong>How to identify FDs from data:</strong> Look at the table &mdash; if for every instance of the same A value, the B value is always the same, then A &rarr; B <em>might</em> hold. But you can only disprove an FD from data, never fully prove it. The schema/business rules define true FDs.</p>
+<p><strong>Examples:</strong></p>
+<ul style="margin-left:20px;margin-bottom:12px">
+<li>StudentID &rarr; StudentName (each student has one name)</li>
+<li>EmployeeNumber &rarr; {FirstName, LastName, Phone} (one employee = one set of attributes)</li>
+<li>ZIP &rarr; City (each ZIP code maps to one city)</li>
+</ul>
+<p><strong>NOT an FD:</strong> Department &rarr; Buyer, because one department can have multiple buyers.</p>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Types of Keys <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What is the difference between a candidate key, primary key, and surrogate key?</div>
+<div class="a"><strong>Candidate key:</strong> Any minimal set of attributes that uniquely identifies every row. <strong>Primary key:</strong> The one candidate key chosen for the table. <strong>Surrogate key:</strong> A system-generated key (like auto-increment) with no business meaning.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>Candidate key:</strong> A minimal set of attributes whose values uniquely identify each row. "Minimal" means removing any attribute breaks uniqueness. A table can have multiple candidate keys.</p>
+<p><strong>Primary key:</strong> The candidate key selected to be the official identifier. Every table has exactly one.</p>
+<p><strong>Surrogate key:</strong> System-generated (auto-increment), no business meaning. Used when no good natural key exists.</p>
+<p><strong>Composite key:</strong> A key using two or more columns together. Example: (OrderNumber, SKU) in ORDER_ITEM.</p>
+<p><strong>Foreign key:</strong> A column referencing the primary key of another table, enforcing <strong>referential integrity</strong>.</p>
+<table class="data-tbl">
+<tr><th>Key Type</th><th>Definition</th><th>Example</th></tr>
+<tr><td>Candidate</td><td>Minimal unique identifier</td><td>SSN, EmployeeNumber</td></tr>
+<tr><td>Primary</td><td>Chosen candidate key</td><td>EmployeeNumber</td></tr>
+<tr><td>Surrogate</td><td>System-generated, no meaning</td><td>Auto-increment ID</td></tr>
+<tr><td>Composite</td><td>Multi-column key</td><td>(OrderNum, SKU)</td></tr>
+<tr><td>Foreign</td><td>References another table's PK</td><td>ORDER_ITEM.SKU &rarr; SKU_DATA.SKU</td></tr>
+</table>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Update Anomalies <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">Name the three types of update anomalies and give an example of each.</div>
+<div class="a"><strong>Insertion anomaly:</strong> Cannot insert data without other unrelated data (e.g., can't add a new department without a student). <strong>Deletion anomaly:</strong> Deleting a row loses unrelated data (e.g., deleting last student in a dept loses dept info). <strong>Modification anomaly:</strong> Changing one fact requires updating many rows (e.g., dept name change in every student row).</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p>Update anomalies occur when a table is <strong>not properly normalized</strong> and data is redundantly stored:</p>
+<p><strong>1. Insertion Anomaly:</strong> You cannot add certain data without adding other unrelated data. Example: In a non-normalized STUDENT_DEPT table, you can't add a new department unless you also have a student enrolled in it.</p>
+<p><strong>2. Deletion Anomaly:</strong> Deleting a row unintentionally removes unrelated data. Example: If you delete the last student in a department, you lose the department info entirely.</p>
+<p><strong>3. Modification (Update) Anomaly:</strong> Changing one fact requires updating multiple rows. Example: If a department changes its name, you must update every student row in that department &mdash; miss one and the data is inconsistent.</p>
+<p><strong>Solution:</strong> Normalize the table by splitting it into separate tables (STUDENT and DEPARTMENT) linked by a foreign key.</p>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">First Normal Form (1NF) <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What are the requirements for a table to be in 1NF?</div>
+<div class="a">1) Every cell contains a <strong>single atomic value</strong> (no repeating groups, no lists). 2) Each row is unique (has a primary key). 3) All entries in a column are of the same data type.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>1NF</strong> requires:</p>
+<ul style="margin-left:20px;margin-bottom:12px">
+<li>Every cell has a <strong>single, atomic value</strong> (no comma-separated lists, no arrays)</li>
+<li>Each row is uniquely identifiable (has a primary key)</li>
+<li>All values in a column are the same data type</li>
+<li>No repeating groups (e.g., Phone1, Phone2, Phone3 columns)</li>
+</ul>
+<p><strong>Violation example:</strong> A "Phones" column containing "555-1234, 555-5678" &mdash; fix by creating a separate PHONE table.</p>
+<p><strong>Fix:</strong> Move the multi-valued attribute into a separate table linked by a foreign key.</p>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Second Normal Form (2NF) <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What is a partial dependency, and why does it violate 2NF?</div>
+<div class="a">A <strong>partial dependency</strong> is when a non-key attribute depends on only <em>part</em> of a composite primary key, not the whole key. 2NF requires that every non-key attribute depends on the <strong>entire</strong> primary key.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>2NF</strong> = 1NF + no partial dependencies.</p>
+<p>Only relevant when the primary key is <strong>composite</strong> (multi-column). If PK is a single column, 1NF automatically satisfies 2NF.</p>
+<p><strong>Example violation:</strong></p>
+<p>Table: ORDER_ITEM(<u>OrderNumber, SKU</u>, Quantity, Price, SKU_Description)</p>
+<p>PK = (OrderNumber, SKU). But SKU_Description depends only on SKU, not on (OrderNumber, SKU). That's a <strong>partial dependency</strong>.</p>
+<p><strong>Fix:</strong> Move SKU_Description to a separate SKU_DATA table:</p>
+<ul style="margin-left:20px;margin-bottom:12px">
+<li>ORDER_ITEM(<u>OrderNumber, SKU</u>, Quantity, Price)</li>
+<li>SKU_DATA(<u>SKU</u>, SKU_Description)</li>
+</ul>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Third Normal Form (3NF) <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What is a transitive dependency, and how does 3NF eliminate it?</div>
+<div class="a">A <strong>transitive dependency</strong> is when A &rarr; B &rarr; C, so A &rarr; C through B (where B is not a key). 3NF eliminates this by requiring every non-key attribute to depend <strong>directly</strong> on the primary key, not through another non-key attribute.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>3NF</strong> = 2NF + no transitive dependencies.</p>
+<p>A <strong>transitive dependency</strong> occurs when: PK &rarr; X &rarr; Y (where X is not a candidate key). Y depends on PK, but only <em>through</em> X.</p>
+<p><strong>Example violation:</strong></p>
+<p>EMPLOYEE(<u>EmpID</u>, EmpName, DeptID, DeptName)</p>
+<p>EmpID &rarr; DeptID &rarr; DeptName. DeptName transitively depends on EmpID through DeptID.</p>
+<p><strong>Fix:</strong> Split into:</p>
+<ul style="margin-left:20px;margin-bottom:12px">
+<li>EMPLOYEE(<u>EmpID</u>, EmpName, DeptID)</li>
+<li>DEPARTMENT(<u>DeptID</u>, DeptName)</li>
+</ul>
+<p><strong>Formal definition:</strong> A relation is in 3NF if for every FD X &rarr; A, either X is a superkey, or A is part of a candidate key.</p>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Boyce-Codd Normal Form (BCNF) <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">How does BCNF differ from 3NF?</div>
+<div class="a">BCNF is stricter: for <strong>every</strong> functional dependency X &rarr; Y, X must be a <strong>superkey</strong>. 3NF allows an exception when Y is part of a candidate key. Most 3NF tables are also BCNF; differences arise with overlapping composite candidate keys.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>BCNF</strong> (Boyce-Codd Normal Form): For every FD X &rarr; Y, X must be a <strong>superkey</strong> (no exceptions).</p>
+<p><strong>3NF vs BCNF:</strong> 3NF allows an FD where Y is part of a candidate key. BCNF does not allow this exception.</p>
+<p><strong>When 3NF &ne; BCNF:</strong> Only when a table has multiple overlapping composite candidate keys. This is rare in practice.</p>
+<p><strong>Example:</strong> A table with candidate keys (A, B) and (A, C) where B &rarr; C. This violates BCNF because B is not a superkey, but may satisfy 3NF since C is part of a candidate key.</p>
+<table class="data-tbl">
+<tr><th>Normal Form</th><th>Requirement</th><th>Eliminates</th></tr>
+<tr><td>1NF</td><td>Atomic values, PK exists</td><td>Repeating groups</td></tr>
+<tr><td>2NF</td><td>1NF + no partial dependencies</td><td>Partial dependencies on composite PK</td></tr>
+<tr><td>3NF</td><td>2NF + no transitive dependencies</td><td>Transitive dependencies</td></tr>
+<tr><td>BCNF</td><td>Every determinant is a superkey</td><td>All remaining FD anomalies</td></tr>
+</table>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Normalization Process (Step by Step) <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">Given a table with FDs, what steps do you follow to normalize it to 3NF?</div>
+<div class="a">1) List all FDs. 2) Identify candidate keys. 3) Check 1NF (atomic values). 4) Check 2NF: find partial deps on composite PK &rarr; split them out. 5) Check 3NF: find transitive deps (non-key &rarr; non-key) &rarr; split them out. Each split creates a new table with the determinant as PK.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p><strong>Step-by-step normalization:</strong></p>
+<p><strong>1. List all functional dependencies</strong> from business rules or data inspection.</p>
+<p><strong>2. Identify candidate keys:</strong> Find the minimal set(s) of attributes that determine ALL other attributes.</p>
+<p><strong>3. To 1NF:</strong> Ensure every attribute is atomic. Move multi-valued attributes to a separate table.</p>
+<p><strong>4. To 2NF:</strong> If PK is composite, check for partial dependencies. For each partial dependency X &rarr; A (where X is part of PK), create a new table with X as PK containing A.</p>
+<p><strong>5. To 3NF:</strong> Check for transitive dependencies. For each X &rarr; A where X is not a key, create a new table with X as PK containing A. Replace A in the original table with X as a foreign key.</p>
+<p><strong>Worked example:</strong></p>
+<p>ENROLLMENT(<u>StudentID, CourseID</u>, StudentName, CourseName, InstructorID, InstructorName, Grade)</p>
+<p>FDs: StudentID &rarr; StudentName, CourseID &rarr; {CourseName, InstructorID}, InstructorID &rarr; InstructorName, {StudentID, CourseID} &rarr; Grade</p>
+<p><strong>2NF fix:</strong> STUDENT(<u>StudentID</u>, StudentName), COURSE(<u>CourseID</u>, CourseName, InstructorID, InstructorName), ENROLLMENT(<u>StudentID, CourseID</u>, Grade)</p>
+<p><strong>3NF fix:</strong> Split COURSE further: COURSE(<u>CourseID</u>, CourseName, InstructorID), INSTRUCTOR(<u>InstructorID</u>, InstructorName)</p>
+</div></div></div>
+
+<div class="acc"><button class="acc-btn" onclick="toggleAcc(this)">Multivalued Dependencies &amp; 4NF <span class="arrow">&#9660;</span></button>
+<div class="acc-body"><div class="acc-inner">
+<div class="recall">
+<div class="q-label">Test yourself first</div>
+<div class="q">What is a multivalued dependency and how does 4NF address it?</div>
+<div class="a">A <strong>multivalued dependency</strong> (A ↠ B) means each A value is associated with a <em>set</em> of B values, independently of other attributes. <strong>4NF</strong> = BCNF + no non-trivial multivalued dependencies. Fix by splitting independent multi-valued facts into separate tables.</div>
+<div class="confidence">
+  <span class="conf-label">I</span>
+  <button class="cf cf-knew" onclick="rateRecall(this,'knew');event.stopPropagation()">💚 Knew it</button>
+  <button class="cf cf-almost" onclick="rateRecall(this,'almost');event.stopPropagation()">🟡 Almost</button>
+  <button class="cf cf-missed" onclick="rateRecall(this,'missed');event.stopPropagation()">🔴 Missed it</button>
+</div>
+</div>
+<div class="details-label">Review the details</div>
+<p>A <strong>multivalued dependency (MVD)</strong> A ↠ B exists when each value of A determines a <em>set</em> of B values, independent of other attributes in the table.</p>
+<p><strong>Example:</strong> EMPLOYEE(<u>EmpID</u>, Skill, Language). An employee can have multiple skills AND multiple languages. These are independent of each other, causing redundant rows:</p>
+<table class="data-tbl">
+<tr><th>EmpID</th><th>Skill</th><th>Language</th></tr>
+<tr><td>101</td><td>Java</td><td>English</td></tr>
+<tr><td>101</td><td>Java</td><td>Spanish</td></tr>
+<tr><td>101</td><td>Python</td><td>English</td></tr>
+<tr><td>101</td><td>Python</td><td>Spanish</td></tr>
+</table>
+<p><strong>4NF fix:</strong> Split into EMP_SKILL(<u>EmpID, Skill</u>) and EMP_LANGUAGE(<u>EmpID, Language</u>).</p>
+<p><strong>4NF</strong> = BCNF + for every MVD A ↠ B, A must be a superkey.</p>
+</div></div></div>
+
+<h3 style="margin:30px 0 16px;font-size:20px;color:var(--primary)">Practice Questions &mdash; Chapter 3</h3>
+<div id="ch3-mcqs"></div>
+</div>
+
+<!-- FLASHCARDS PAGE -->
+<div id="flash" class="page">
+<div class="ch-header h5"><h2>Flashcards &mdash; Spaced Repetition</h2><p>Leitner System: Cards you struggle with appear more often</p></div>
+<div class="leitner-visual">
+<div class="leitner-box lb1">Box 1: <span id="box1ct">0</span></div>
+<div class="leitner-box lb2">Box 2: <span id="box2ct">0</span></div>
+<div class="leitner-box lb3">Box 3: <span id="box3ct">0</span></div>
+</div>
+<div class="fc-controls">
+<div class="fc-progress">
+<span><span class="box-dot box1"></span> Again</span>
+<span><span class="box-dot box2"></span> Learning</span>
+<span><span class="box-dot box3"></span> Mastered</span>
+</div>
+</div>
+<div class="fc-container" onclick="flipCard()">
+<div class="fc" id="flashcard">
+<div class="fc-face fc-front" id="fc-front">Loading...</div>
+<div class="fc-face fc-back" id="fc-back">Loading...</div>
+</div>
+</div>
+<div class="fc-nav" id="fc-nav" style="display:none">
+<button class="fc-btn fc-again" onclick="rateCard(0)">Again</button>
+<button class="fc-btn fc-hard" onclick="rateCard(1)">Hard</button>
+<button class="fc-btn fc-easy" onclick="rateCard(2)">Easy</button>
+<button class="fc-btn" style="background:#999" onclick="skipFlashcard()">Skip</button>
+</div>
+<div class="fc-counter" id="fc-counter"></div>
+<div class="shortcuts-hint">⌨ Space = flip &nbsp; | &nbsp; 1 = Again &nbsp; | &nbsp; 2 = Hard &nbsp; | &nbsp; 3 = Easy &nbsp; | &nbsp; S = Skip</div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div id="quiz" class="page">
+<div id="quiz-setup" class="quiz-setup">
+<h2>Quiz Mode</h2>
+<p style="color:var(--text2);margin-bottom:16px">Test your knowledge with interleaved questions from all chapters</p>
+<div class="quiz-filters">
+<div style="margin-bottom:12px">
+<label><input type="checkbox" checked class="qf" value="ch1"> Ch 1: Intro to DB <span class="adaptive-indicator" id="adaptive-ind-ch1" style="font-size:12px;margin-left:4px">●</span></label>
+</div>
+<div style="margin-bottom:12px">
+<label><input type="checkbox" checked class="qf" value="ch2i"> Ch 2-I: SQL Basics <span class="adaptive-indicator" id="adaptive-ind-ch2i" style="font-size:12px;margin-left:4px">●</span></label>
+</div>
+<div style="margin-bottom:12px">
+<label><input type="checkbox" checked class="qf" value="ch2ii"> Ch 2-II: Aggregates <span class="adaptive-indicator" id="adaptive-ind-ch2ii" style="font-size:12px;margin-left:4px">●</span></label>
+</div>
+<div style="margin-bottom:12px">
+<label><input type="checkbox" checked class="qf" value="ch2iii"> Ch 2-III: Joins <span class="adaptive-indicator" id="adaptive-ind-ch2iii" style="font-size:12px;margin-left:4px">●</span></label>
+</div>
+<div style="margin-bottom:12px">
+<label><input type="checkbox" checked class="qf" value="ch3"> Ch 3: Normalization <span class="adaptive-indicator" id="adaptive-ind-ch3" style="font-size:12px;margin-left:4px">●</span></label>
+</div>
+</div>
+<p style="font-size:12px;color:#888;margin-bottom:12px">Indicators: ● = no data &nbsp; • = strong &nbsp; •• = medium &nbsp; ••• = weak area</p>
+<div style="background:var(--shadow);padding:12px;border-radius:8px;margin-bottom:16px">
+<label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+<input type="checkbox" id="adaptive-toggle" onchange="toggleAdaptiveMode()">
+<span style="font-weight:600">Adaptive Mode</span>
+<span style="font-size:13px;color:var(--text2)">Prioritizes your weak areas based on recall ratings</span>
+</label>
+</div>
+<p style="font-size:14px;color:var(--text2);margin-bottom:6px">Number of questions:</p>
+<div class="quiz-count">
+<button onclick="setQCount(10,this)" class="sel">10</button>
+<button onclick="setQCount(20,this)">20</button>
+<button onclick="setQCount(30,this)">30</button>
+<button onclick="setQCount(70,this)">All</button>
+</div>
+<button class="quiz-start" onclick="startQuiz()">Start Quiz</button>
+</div>
+<div id="quiz-active" class="quiz-active" style="display:none"></div>
+<div id="quiz-results" class="quiz-results" style="display:none"></div>
+</div>
+
+</div><!-- end main -->
+
+<!-- Pomodoro Timer Widget -->
+<div class="pomodoro-widget" id="pom-widget">
+<div class="pom-header">
+<span class="pom-title">Pomodoro</span>
+<button class="pom-toggle" onclick="togglePomCollapse()">−</button>
+</div>
+<div class="pom-display" id="pom-display">25:00</div>
+<div class="pom-controls">
+<button class="pom-btn" onclick="pomStart()">Start</button>
+<button class="pom-btn" onclick="pomPause()">Pause</button>
+<button class="pom-btn" onclick="pomReset()">Reset</button>
+</div>
+<div class="pom-status" id="pom-status">Ready</div>
+</div>
+
+<!-- Recall Stats Pill -->
+<div id="recall-pill">
+<div class="rp-label">Recall Stats</div>
+<div class="rp-stat"><span id="rp-knew">✓ 0</span></div>
+<div class="rp-stat"><span id="rp-almost">~ 0</span></div>
+<div class="rp-stat"><span id="rp-missed">✗ 0</span></div>
+</div>
+
+</div><!-- end app -->
+
+<script>
+// ===================== DARK MODE =====================
+function toggleDarkMode(){
+  document.documentElement.classList.toggle('dark-mode');
+  const isDark = document.documentElement.classList.contains('dark-mode');
+  localStorage.setItem('cs4318_darkMode', isDark);
+  const btn = document.querySelector('.theme-toggle');
+  btn.textContent = isDark ? '☀️' : '🌙';
+}
+
+function initDarkMode(){
+  const isDark = localStorage.getItem('cs4318_darkMode') === 'true';
+  if(isDark){
+    document.documentElement.classList.add('dark-mode');
+    document.querySelector('.theme-toggle').textContent = '☀️';
+  }
+}
+
+// ===================== SETTINGS =====================
+function toggleSettings(){
+  const menu = document.getElementById('settings-menu');
+  menu.classList.toggle('show');
+}
+
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.settings-dropdown')){
+    document.getElementById('settings-menu').classList.remove('show');
+  }
+});
+
+function resetFlashcardProgress(){
+  if(confirm('Reset all flashcard progress? This will move all cards back to Box 1.')){
+    localStorage.removeItem('cs4318_fcBoxes');
+    localStorage.removeItem('cs4318_fcCards');
+    fcBoxes = [[...Array(fcCards.length).keys()],[],[]];
+    updateLeitnerDisplay();
+    showFlashcard();
+    alert('Flashcard progress reset!');
+  }
+}
+
+function resetRecallScores(){
+  if(confirm('Reset all recall confidence ratings?')){
+    resetRecallStats();
+    localStorage.removeItem('cs4318_recallStats');
+    alert('Recall scores reset!');
+  }
+}
+
+function resetQuizHistory(){
+  if(confirm('Reset all quiz history?')){
+    localStorage.removeItem('cs4318_quizHistory');
+    document.getElementById('quizzesTaken').textContent = '0';
+    alert('Quiz history reset!');
+  }
+}
+
+function resetBrainDumps(){
+  if(confirm('Reset all brain dump texts?')){
+    document.querySelectorAll('.brain-dump textarea').forEach(ta => {
+      ta.value = '';
+      const zone = ta.closest('.brain-dump');
+      zone.querySelector('.bd-submit').style.display = 'block';
+      zone.querySelector('.bd-done').style.display = 'none';
+      zone.querySelector('.bd-hint').style.display = 'inline';
+    });
+    localStorage.removeItem('cs4318_brainDumps');
+    alert('Brain dumps reset!');
+  }
+}
+
+function resetEverything(){
+  if(confirm('Reset EVERYTHING? This cannot be undone.')){
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// ===================== ID GENERATION =====================
+const allQuestions = [
+{id:"ch1_purpose",ch:"ch1",q:"The purpose of a database is to:",opts:["Store files on a computer","Track things of interest to people","Replace spreadsheets entirely","Create web applications"],ans:1,expl:"A database helps people track things of interest to them, storing both data and relationships."},
+{id:"ch1_categories",ch:"ch1",q:"Databases can be sorted into which two categories?",opts:["SQL and NoSQL","Relational and Non-Relational","Local and Cloud","Static and Dynamic"],ans:1,expl:"Databases are categorized as Relational (structured tables) and Non-Relational (Big Data)."},
+{id:"ch1_rows",ch:"ch1",q:"Rows in a database table are also known as:",opts:["Fields","Columns","Records","Keys"],ans:2,expl:"Rows are also called records. Each row represents one instance of the tracked entity."},
+{id:"ch1_columns",ch:"ch1",q:"Columns in a database table are also known as:",opts:["Records","Instances","Rows","Fields"],ans:3,expl:"Columns are also called fields. They define the attributes of data stored in each row."},
+{id:"ch1_instance",ch:"ch1",q:"Each row in a table represents an:",opts:["Query","Relationship","Instance/occurrence","Index"],ans:2,expl:"Each row stores data about one occurrence or instance of the thing of interest."},
+{id:"ch1_erp",ch:"ch1",q:"Which enterprise system integrates all departments in an organization?",opts:["CRM","ERP","BI","DBMS"],ans:1,expl:"ERP (Enterprise Resource Planning) integrates sales, inventory, HR, finance, etc. SAP is the leading vendor."},
+{id:"ch1_pk",ch:"ch1",q:"A primary key's purpose is to:",opts:["Link two tables","Store encrypted data","Uniquely identify each row","Sort data automatically"],ans:2,expl:"A primary key is a column (or set of columns) that uniquely identifies every row in a table."},
+{id:"ch1_norm",ch:"ch1",q:"Normalization primarily reduces:",opts:["Query speed","Data redundancy","Number of tables","Storage costs"],ans:1,expl:"Normalization organizes data to reduce redundancy and improve data integrity."},
+{id:"ch1_file",ch:"ch1",q:"A key limitation of file-based systems is:",opts:["Too many tables","Data redundancy and inconsistency","Slow internet speed","Limited screen size"],ans:1,expl:"File-based systems lead to data redundancy (duplicated data) and inconsistency (conflicting copies)."},
+{id:"ch1_codd",ch:"ch1",q:"Who proposed the relational model in 1970?",opts:["D. Chamberlin","Larry Ellison","E.F. Codd","Tim Berners-Lee"],ans:2,expl:"E.F. Codd at IBM San José Laboratory proposed the relational model in 1970."},
+{id:"ch2i_sql",ch:"ch2i",q:"SQL stands for:",opts:["Standard Query Logic","Structured Query Language","Simple Query Language","System Query Language"],ans:1,expl:"SQL = Structured Query Language. Originally called SEQUEL, renamed for legal reasons."},
+{id:"ch2i_percent",ch:"ch2i",q:"The % wildcard in LIKE matches:",opts:["Exactly one character","Only numbers","Any sequence of characters","Only letters"],ans:2,expl:"% matches any sequence of characters (zero or more). _ matches exactly one character."},
+{id:"ch2i_underscore",ch:"ch2i",q:"The _ wildcard in LIKE matches:",opts:["Any number of characters","Zero characters","Exactly one character","Only spaces"],ans:2,expl:"_ matches exactly one character. Use % for any sequence of characters."},
+{id:"ch2i_distinct",ch:"ch2i",q:"SELECT DISTINCT removes:",opts:["NULL values","Foreign keys","Duplicate rows","Empty tables"],ans:2,expl:"DISTINCT eliminates duplicate rows from the query results."},
+{id:"ch2i_orderby",ch:"ch2i",q:"The default sort order for ORDER BY is:",opts:["Descending (DESC)","Random","Ascending (ASC)","Alphabetical only"],ans:2,expl:"ASC (ascending) is the default. You must explicitly specify DESC for descending order."},
+{id:"ch2i_like",ch:"ch2i",q:"The LIKE operator is used for:",opts:["Joining tables","Pattern matching","Aggregate calculations","Sorting results"],ans:1,expl:"LIKE is used for pattern matching with wildcards (% and _)."},
+{id:"ch2i_groupby",ch:"ch2i",q:"In GROUP BY, all non-aggregate columns in SELECT must:",opts:["Be primary keys","Appear in GROUP BY","Have DISTINCT","Use aliases"],ans:1,expl:"Every column in SELECT that is not inside an aggregate function must appear in the GROUP BY clause."},
+{id:"ch2i_subquery",ch:"ch2i",q:"A subquery is:",opts:["A backup query","A query nested inside another query","A query without WHERE","A deleted query"],ans:1,expl:"A subquery (inner query) is nested inside an outer query, often used with IN, NOT IN, or EXISTS."},
+{id:"ch2i_dml",ch:"ch2i",q:"SQL serves as what type of language?",opts:["Complete programming language","Markup language","Data sublanguage / DML","Operating system"],ans:2,expl:"SQL is a data sublanguage (not complete programming language) and serves as a DML (Data Manipulation Language)."},
+{id:"ch2i_in",ch:"ch2i",q:"The IN operator checks if a value is:",opts:["NULL","In a specified list","Between two values","Greater than average"],ans:1,expl:"IN checks whether a value matches any value in a specified list of values."},
+{id:"ch2ii_fd",ch:"ch2ii",q:"In functional dependency A→B, this means:",opts:["A is a foreign key of B","B determines A","Each A value determines exactly one B value","A and B are identical"],ans:2,expl:"A→B means each value of A is associated with exactly one value of B. A determines B."},
+{id:"ch2ii_join",ch:"ch2ii",q:"An explicit join uses which syntax?",opts:["WHERE clause only","JOIN...ON","UNION","GROUP BY"],ans:1,expl:"Explicit joins use JOIN...ON syntax, which is clearer than implicit joins using WHERE."},
+{id:"ch2ii_orderby_sub",ch:"ch2ii",q:"Subqueries generally cannot use:",opts:["WHERE clause","SELECT clause","ORDER BY","IN operator"],ans:2,expl:"ORDER BY is generally not allowed inside subqueries since subqueries return unordered sets."},
+{id:"ch2ii_having",ch:"ch2ii",q:"HAVING filters:",opts:["Individual rows before grouping","Groups after GROUP BY","Columns in SELECT","Tables in FROM"],ans:1,expl:"HAVING filters groups AFTER GROUP BY. WHERE filters individual rows BEFORE grouping."},
+{id:"ch2ii_where",ch:"ch2ii",q:"WHERE filters:",opts:["Groups after aggregation","Individual rows before grouping","Only NULL values","Only numeric columns"],ans:1,expl:"WHERE filters individual rows before GROUP BY. Cannot contain aggregate functions."},
+{id:"ch2ii_cross",ch:"ch2ii",q:"A cross join produces:",opts:["Only matching rows","Cartesian product (every combination)","Only NULL rows","Sorted results"],ans:1,expl:"Cross join = Cartesian product. Every row of Table A paired with every row of Table B."},
+{id:"ch2ii_count",ch:"ch2ii",q:"COUNT(*) vs COUNT(column):",opts:["They are identical","COUNT(*) counts all rows; COUNT(col) counts non-NULL","COUNT(*) is faster","COUNT(col) counts all rows"],ans:1,expl:"COUNT(*) counts ALL rows including NULLs. COUNT(col) only counts non-NULL values in that column."},
+{id:"ch2ii_as",ch:"ch2ii",q:"The keyword to create a table alias is:",opts:["ALIAS","NAME","AS","REF"],ans:2,expl:"AS creates table aliases: FROM ORDER_ITEM AS OI. The alias can then be used throughout the query."},
+{id:"ch2ii_sum",ch:"ch2ii",q:"SUM function:",opts:["Counts rows","Finds minimum","Adds up all values in a column","Finds average"],ans:2,expl:"SUM calculates the total of all numeric values in a column."},
+{id:"ch2ii_avg",ch:"ch2ii",q:"AVG function:",opts:["Counts rows","Adds values","Calculates the average of values","Finds maximum"],ans:2,expl:"AVG calculates the arithmetic mean of numeric values in a column."},
+{id:"ch2iii_left",ch:"ch2iii",q:"LEFT OUTER JOIN includes:",opts:["Only matching rows","All rows from left table + matching from right","All rows from right table","No NULL values"],ans:1,expl:"LEFT JOIN returns ALL rows from the left table. Non-matching rows get NULL for right-side columns."},
+{id:"ch2iii_union",ch:"ch2iii",q:"UNION vs UNION ALL:",opts:["UNION keeps duplicates, UNION ALL removes them","They are identical","UNION removes duplicates, UNION ALL keeps them","UNION is faster"],ans:2,expl:"UNION removes duplicate rows. UNION ALL keeps all rows including duplicates (and is faster)."},
+{id:"ch2iii_intersect",ch:"ch2iii",q:"INTERSECT returns:",opts:["All rows from both queries","Only rows in BOTH queries","Rows in first but not second","Duplicate rows only"],ans:1,expl:"INTERSECT returns only the rows that appear in BOTH query results."},
+{id:"ch2iii_except",ch:"ch2iii",q:"EXCEPT returns:",opts:["All combined rows","Rows in first query but NOT in second","Only duplicate rows","NULL values only"],ans:1,expl:"EXCEPT returns rows from the first query that do NOT appear in the second query's results."},
+{id:"ch2iii_self",ch:"ch2iii",q:"A self-join is commonly used for:",opts:["Deleting tables","Employee-supervisor relationships","Creating indexes","Backup operations"],ans:1,expl:"Self-joins join a table to itself, commonly for hierarchical data like employees and their supervisors."},
+{id:"ch2iii_ck",ch:"ch2iii",q:"A candidate key is:",opts:["Any column in a table","A minimal set of attributes that uniquely identifies a row","Always auto-generated","The same as a foreign key"],ans:1,expl:"A candidate key is any minimal set of attributes that can uniquely identify each row. One becomes the primary key."},
+{id:"ch2iii_sk",ch:"ch2iii",q:"A surrogate key is:",opts:["A natural business attribute","System-generated (auto-increment)","Always a composite","The same as foreign key"],ans:1,expl:"A surrogate key is automatically generated by the system (like auto-increment IDs), with no business meaning."},
+{id:"ch2iii_comp",ch:"ch2iii",q:"A composite key uses:",opts:["One column only","Multiple columns together","Only numeric values","Foreign keys only"],ans:1,expl:"A composite key uses two or more columns together to uniquely identify a row."},
+{id:"ch2iii_fk",ch:"ch2iii",q:"A foreign key:",opts:["Uniquely identifies rows in its own table","Links tables together (referential integrity)","Is always auto-generated","Cannot contain NULL values"],ans:1,expl:"A foreign key references the primary key of another table, creating a relationship between tables."},
+{id:"ch2iii_ssn",ch:"ch2iii",q:"If SSN→Name, this means:",opts:["Name determines SSN","Each SSN determines exactly one Name","SSN and Name are the same","Multiple names per SSN"],ans:1,expl:"SSN→Name means each SSN value is associated with exactly one Name value. SSN functionally determines Name."},
+{id:"ch2i_sequel",ch:"ch2i",q:"What did SEQUEL originally stand for?",opts:["Structured Enterprise Query Language","Structured English Query Language","Standard Easy Query Logic","Simple English Query Language"],ans:1,expl:"SEQUEL = Structured English Query Language, defined by D. Chamberlin at IBM in 1974."},
+{id:"ch2i_oracle",ch:"ch2i",q:"Which company created the first commercial RDBMS based on SQL?",opts:["IBM","Oracle","Microsoft","SAP"],ans:1,expl:"Oracle (late 1970s) was probably the first commercial RDBMS based on SQL."},
+{id:"ch2i_skudata",ch:"ch2i",q:"In the Cape Codd database, which table stores product descriptions?",opts:["ORDER_ITEM","RETAIL_ORDER","SKU_DATA","CATALOG_SKU_2020"],ans:2,expl:"SKU_DATA contains SKU, SKU_Description, Department, and Buyer information."},
+{id:"ch2ii_implicit",ch:"ch2ii",q:"SELECT * FROM A, B with no WHERE clause produces:",opts:["Inner join","Cross join (Cartesian product)","Left outer join","Error"],ans:1,expl:"Without a WHERE clause, listing two tables produces a cross join (Cartesian product) of all row combinations."},
+{id:"ch2i_99",ch:"ch2i",q:"SQL:1999 added support for:",opts:["XML features","JSON data type","Object-oriented data management","Property Graph Queries"],ans:2,expl:"SQL:1999 added regular expressions, recursive queries, triggers, and object-oriented data management support."},
+{id:"ch2ii_sumtext",ch:"ch2ii",q:"Which aggregate function cannot be used with text columns?",opts:["COUNT","SUM","MIN","MAX"],ans:1,expl:"SUM requires numeric values. COUNT, MIN, and MAX can work with text columns."},
+{id:"ch2ii_null",ch:"ch2ii",q:"The IS NULL operator checks for:",opts:["Empty strings","Zero values","Missing/unknown values","Duplicate values"],ans:2,expl:"IS NULL checks whether a value is NULL (missing or unknown). It is different from empty strings or zeros."},
+{id:"ch2iii_empsup",ch:"ch2iii",q:"In a self-join on EMPLOYEE, what links employee to supervisor?",opts:["Foreign key to DEPARTMENT","Supervisor column references EmployeeNumber","JOIN keyword alone","UNION operator"],ans:1,expl:"The Supervisor column in each employee's row contains the EmployeeNumber of their supervisor."},
+{id:"ch1_weblog",ch:"ch1",q:"How many rows per day does Drugstore.com add to its web log DB?",opts:["1 million","5 million","20 million","100 million"],ans:2,expl:"Drugstore.com adds 20 million rows to its web log database each day, tracking customer browser behavior."},
+{id:"ch1_surrogate",ch:"ch1",q:"What type of key is automatically assigned by the database?",opts:["Primary key","Foreign key","Surrogate key","Candidate key"],ans:2,expl:"A surrogate key is auto-generated by the database system (e.g., auto-increment), used when no natural key exists."},
+{id:"ch1_dream",ch:"ch1",q:"DreamHome specializes in:",opts:["Restaurant management","Property management","Student enrollment","Hospital administration"],ans:1,expl:"DreamHome is a property management company with ~2,000 staff in 100 branches across the UK."},
+{id:"ch2ii_exec",ch:"ch2ii",q:"Which SQL clause must come after GROUP BY in execution order?",opts:["WHERE","FROM","HAVING","All of the above"],ans:2,expl:"Execution order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. HAVING comes after GROUP BY."},
+{id:"ch2i_dialect",ch:"ch2i",q:"A SQL Dialect is best described as:",opts:["A different pronunciation of SQL","Vendor-specific implementation of the SQL standard","A non-relational query language","The original 1974 name for SQL"],ans:1,expl:"SQL Dialects are vendor-specific variations (MySQL, PostgreSQL, PL/SQL) that extend the ANSI SQL standard."},
+{id:"ch1_crm",ch:"ch1",q:"CRM systems typically have approximately how many users?",opts:["1","15-50","500","5,000"],ans:2,expl:"CRM systems are used by ~500 users including salespeople, marketing, customer service, and support staff."},
+{id:"ch2iii_unionall",ch:"ch2iii",q:"Which set operator keeps duplicate rows?",opts:["UNION","UNION ALL","INTERSECT","EXCEPT"],ans:1,expl:"UNION ALL keeps all rows including duplicates. UNION, INTERSECT, and EXCEPT remove duplicates."},
+{id:"ch3_fd",ch:"ch3",q:"In the functional dependency A→B, A is called the:",opts:["Dependent","Foreign key","Determinant","Composite"],ans:2,expl:"In A→B, A is the determinant — it determines the value of B."},
+{id:"ch3_1nf",ch:"ch3",q:"1NF requires that every cell contains:",opts:["A foreign key","Multiple values","A single atomic value","A primary key"],ans:2,expl:"1NF requires atomic (single, indivisible) values in every cell — no lists or repeating groups."},
+{id:"ch3_partial",ch:"ch3",q:"A partial dependency can only occur when the primary key is:",opts:["A surrogate key","A foreign key","Composite (multi-column)","Single column"],ans:2,expl:"Partial dependencies happen when a non-key attribute depends on PART of a composite PK. Single-column PKs can't have them."},
+{id:"ch3_2nf",ch:"ch3",q:"2NF eliminates:",opts:["Transitive dependencies","Multivalued dependencies","Partial dependencies","All redundancy"],ans:2,expl:"2NF = 1NF + no partial dependencies (non-key attributes must depend on the ENTIRE primary key)."},
+{id:"ch3_trans",ch:"ch3",q:"A transitive dependency is when:",opts:["A→B where A is a superkey","A→B→C where B is not a key","Two tables share a foreign key","A column has NULL values"],ans:1,expl:"Transitive dependency: PK→X→Y where X is not a candidate key. Y depends on PK indirectly through X."},
+{id:"ch3_3nf",ch:"ch3",q:"3NF eliminates:",opts:["Partial dependencies","Transitive dependencies","Multivalued dependencies","Repeating groups"],ans:1,expl:"3NF = 2NF + no transitive dependencies. Every non-key attribute must depend directly on the primary key."},
+{id:"ch3_bcnf",ch:"ch3",q:"BCNF requires that every determinant is a:",opts:["Foreign key","Candidate key","Superkey","Composite key"],ans:2,expl:"BCNF: for every FD X→Y, X must be a superkey. This is stricter than 3NF."},
+{id:"ch3_insert",ch:"ch3",q:"An insertion anomaly means:",opts:["You can't delete data","Updating one fact requires changing many rows","You can't add data without unrelated data","Queries run slowly"],ans:2,expl:"Insertion anomaly: cannot insert certain data without also inserting other unrelated data."},
+{id:"ch3_delete",ch:"ch3",q:"A deletion anomaly means:",opts:["Deleting a row loses unrelated data","You can't insert new rows","Foreign keys break","Tables merge automatically"],ans:0,expl:"Deletion anomaly: removing a row unintentionally removes other unrelated data stored in the same row."},
+{id:"ch3_modify",ch:"ch3",q:"A modification anomaly means:",opts:["You can't change primary keys","Changing one fact requires updating multiple rows","Tables can't be joined","Indexes break"],ans:1,expl:"Modification anomaly: one fact is stored in many rows, so changing it requires updating ALL those rows."},
+{id:"ch3_4nf",ch:"ch3",q:"4NF addresses:",opts:["Partial dependencies","Transitive dependencies","Multivalued dependencies","Insertion anomalies"],ans:2,expl:"4NF = BCNF + no non-trivial multivalued dependencies. Split independent multi-valued facts into separate tables."},
+{id:"ch3_ck",ch:"ch3",q:"A candidate key must be:",opts:["Auto-generated","Minimal and unique","Always a single column","The same as the foreign key"],ans:1,expl:"A candidate key is a minimal set of attributes that uniquely identifies each row. Removing any attribute breaks uniqueness."},
+{id:"ch3_fix",ch:"ch3",q:"The standard fix for normalization violations is to:",opts:["Add more columns","Delete duplicate rows","Split the table into smaller tables","Use DISTINCT"],ans:2,expl:"Normalization fixes involve decomposing (splitting) a table into smaller tables, each with its own PK, linked by foreign keys."},
+{id:"ch3_superkey",ch:"ch3",q:"A superkey is:",opts:["Any set of attributes that uniquely identifies rows","Always minimal","The same as a foreign key","A system-generated key"],ans:0,expl:"A superkey is any set of attributes that uniquely identifies rows. A candidate key is a MINIMAL superkey."},
+{id:"ch3_mvd",ch:"ch3",q:"The notation A ↠ B represents:",opts:["A functional dependency","A foreign key relationship","A multivalued dependency","A transitive dependency"],ans:2,expl:"A ↠ B is a multivalued dependency: each A value determines a SET of B values, independently of other attributes."}
+];
+
+const allFlashcards = [
+{id:"fc_purpose",front:"What is the purpose of a database?",back:"To help people track things of interest to them. It stores both data and relationships."},
+{id:"fc_categories",front:"What are the two categories of databases?",back:"1) Relational databases\n2) Non-Relational databases (Big Data)"},
+{id:"fc_surrogate",front:"What is a surrogate key?",back:"A key automatically assigned by the database (auto-increment). Used as primary key when no natural key exists."},
+{id:"fc_composite",front:"What is a composite key?",back:"A primary key that uses two or more columns together to uniquely identify a row."},
+{id:"fc_fk",front:"What is a foreign key?",back:"A column that references the primary key of another table, creating a link/relationship between tables."},
+{id:"fc_having",front:"HAVING vs WHERE?",back:"WHERE filters individual rows BEFORE grouping.\nHAVING filters groups AFTER GROUP BY.\nCannot use aggregates in WHERE."},
+{id:"fc_exec",front:"SQL Execution Order?",back:"FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"},
+{id:"fc_count",front:"COUNT(*) vs COUNT(column)?",back:"COUNT(*) counts ALL rows including NULLs.\nCOUNT(column) counts only non-NULL values."},
+{id:"fc_cross",front:"What is a cross join?",back:"Cartesian product: every row of Table A paired with every row of Table B. No ON clause. If A has m rows and B has n rows, result has m×n rows."},
+{id:"fc_union",front:"UNION vs UNION ALL?",back:"UNION combines results and removes duplicates.\nUNION ALL combines results and keeps all duplicates (faster)."},
+{id:"fc_self",front:"What is a self-join?",back:"Joining a table to itself. Used for hierarchical data like employee-supervisor relationships. Requires table aliases."},
+{id:"fc_dialect",front:"What is a SQL Dialect?",back:"A vendor-specific implementation of the SQL standard. Examples: MySQL, PostgreSQL, PL/SQL (Oracle), SQLite."},
+{id:"fc_distinct",front:"Write SQL to list all unique buyers.",back:"SELECT DISTINCT Buyer\nFROM SKU_DATA;"},
+{id:"fc_water",front:"List Water Sports department info.",back:"SELECT *\nFROM SKU_DATA\nWHERE Department = 'Water Sports';"},
+{id:"fc_products",front:"Count products per department in 2020 printed catalog (3+ products).",back:"SELECT Department, COUNT(Department)\nFROM CATALOG_SKU_2020\nWHERE CatalogPage IS NOT NULL\nGROUP BY Department\nHAVING COUNT(Department) >= 3;"},
+{id:"fc_revenue",front:"Total revenue for Water Sports department.",back:"SELECT SUM(ExtendedPrice)\nFROM ORDER_ITEM\nJOIN SKU_DATA ON ORDER_ITEM.SKU = SKU_DATA.SKU\nWHERE Department = 'Water Sports';"},
+{id:"fc_buyers",front:"List buyers who managed products purchased in January 2021.",back:"SELECT DISTINCT Buyer\nFROM SKU_DATA\nJOIN ORDER_ITEM ON SKU_DATA.SKU = ORDER_ITEM.SKU\nJOIN RETAIL_ORDER ON ORDER_ITEM.OrderNumber = RETAIL_ORDER.OrderNumber\nWHERE OrderMonth = 'January' AND OrderYear = 2021;"},
+{id:"fc_employees",front:"List supervisors and their employees (self-join).",back:"SELECT S.FirstName AS Supervisor,\n       E.FirstName AS Employee, E.Position\nFROM EMPLOYEE AS E\nJOIN EMPLOYEE AS S\n  ON E.Supervisor = S.EmployeeNumber;"},
+{id:"fc_not",front:"Products in 2020 catalog but NOT in 2021.",back:"SELECT SKU, SKU_Description\nFROM CATALOG_SKU_2020\nWHERE SKU NOT IN\n  (SELECT SKU FROM CATALOG_SKU_2021);"},
+{id:"fc_both",front:"Products in BOTH 2020 and 2021 catalogs.",back:"SELECT SKU, SKU_Description\nFROM CATALOG_SKU_2020\nWHERE SKU IN\n  (SELECT SKU FROM CATALOG_SKU_2021);"},
+{id:"fc_sales",front:"Total sales by buyer using explicit join.",back:"SELECT Buyer, SUM(ExtendedPrice) AS TotalSales\nFROM SKU_DATA AS SD\nJOIN ORDER_ITEM AS OI ON SD.SKU = OI.SKU\nGROUP BY Buyer;"},
+{id:"fc_three",front:"Join three tables with aliases and filter by year.",back:"SELECT *\nFROM ORDER_ITEM AS OI\nJOIN RETAIL_ORDER AS RO ON OI.OrderNumber = RO.OrderNumber\nJOIN SKU_DATA AS SD ON OI.SKU = SD.SKU\nWHERE RO.OrderDate LIKE '2020%'\nORDER BY RO.OrderNumber, OI.SKU;"},
+{id:"fc_order",front:"List order details sorted by order number and SKU.",back:"SELECT RETAIL_ORDER.OrderNumber, SKU, Quantity, Price, ExtendedPrice\nFROM RETAIL_ORDER\nJOIN ORDER_ITEM ON RETAIL_ORDER.OrderNumber = ORDER_ITEM.OrderNumber\nORDER BY RETAIL_ORDER.OrderNumber, SKU;"},
+{id:"fc_sub",front:"2020 catalog buyers (using subquery).",back:"SELECT DISTINCT Buyer\nFROM SKU_DATA\nWHERE SKU IN\n  (SELECT SKU FROM CATALOG_SKU_2020);"},
+{id:"fc_or",front:"Products available in 2020 OR 2021 (UNION).",back:"SELECT SKU, SKU_Description FROM CATALOG_SKU_2020\nUNION\nSELECT SKU, SKU_Description FROM CATALOG_SKU_2021;"},
+{id:"fc_dept",front:"SKUs per buyer per department.",back:"SELECT Buyer, Department, COUNT(SKU)\nFROM SKU_DATA\nGROUP BY Buyer, Department;"},
+{id:"fc_order2",front:"List departments with more than 1 SKU, ascending.",back:"SELECT Department, COUNT(SKU)\nFROM SKU_DATA\nGROUP BY Department\nHAVING COUNT(SKU) > 1\nORDER BY COUNT(SKU);"},
+{id:"fc_like",front:"What does LIKE '2020%' match?",back:"Any string starting with '2020'. The % wildcard matches any sequence of characters after '2020'. Used to filter dates starting with year 2020."},
+{id:"fc_adhoc",front:"What is an ad-hoc query?",back:"A query created by the user as needed, rather than pre-programmed into an application. Example: 'How many customers in Portland bought our green baseball cap?'"},
+{id:"fc_codd",front:"Who proposed the relational model and when?",back:"E.F. Codd at IBM San José Laboratory in 1970."},
+{id:"fc_fd",front:"What is a functional dependency (A→B)?",back:"Each value of A determines exactly one value of B.\nA is the determinant.\nExample: SSN → Name"},
+{id:"fc_1nf",front:"What does 1NF require?",back:"1) Every cell has a single atomic value (no lists)\n2) Each row is unique (has a PK)\n3) All values in a column are the same type\n4) No repeating groups"},
+{id:"fc_2nf",front:"What does 2NF require?",back:"1NF + no partial dependencies.\nEvery non-key attribute must depend on the ENTIRE composite PK.\n(Only relevant with composite keys)"},
+{id:"fc_3nf",front:"What does 3NF require?",back:"2NF + no transitive dependencies.\nEvery non-key attribute must depend DIRECTLY on the PK, not through another non-key attribute.\nPK→X→Y where X is not a key = violation."},
+{id:"fc_bcnf",front:"What does BCNF require?",back:"For EVERY FD X→Y, X must be a superkey.\nStricter than 3NF (no exceptions for candidate key attributes).\nRare to differ from 3NF in practice."},
+{id:"fc_anomalies",front:"Name and define the 3 update anomalies.",back:"1) Insertion: Can't add data without unrelated data\n2) Deletion: Removing a row loses unrelated data\n3) Modification: Changing one fact requires updating many rows"},
+{id:"fc_partial",front:"What is a partial dependency?",back:"A non-key attribute depends on only PART of a composite PK.\nExample: (OrderNum, SKU)→SKU_Description, but SKU alone→SKU_Description.\nViolates 2NF."},
+{id:"fc_transitive",front:"What is a transitive dependency?",back:"PK→X→Y where X is not a candidate key.\nY depends on PK only through X.\nExample: EmpID→DeptID→DeptName.\nViolates 3NF."},
+{id:"fc_4nf",front:"What is 4NF?",back:"BCNF + no non-trivial multivalued dependencies.\nA↠B means each A determines a SET of B values independently.\nFix: split independent multi-valued facts into separate tables."},
+{id:"fc_candkey",front:"Candidate key vs Superkey?",back:"Superkey: ANY set of attributes that uniquely identifies rows.\nCandidate key: a MINIMAL superkey (removing any attribute breaks uniqueness).\nPrimary key: the chosen candidate key."},
+{id:"fc_normsteps",front:"Steps to normalize to 3NF?",back:"1) List all FDs\n2) Identify candidate keys\n3) 1NF: ensure atomic values\n4) 2NF: remove partial deps (split by determinant)\n5) 3NF: remove transitive deps (split by determinant)"}
+];
+
+// ===================== STORAGE FUNCTIONS =====================
+function getStorageKey(prefix,id){
+  return `cs4318_${prefix}_${id}`;
+}
+
+function loadFlashcardState(){
+  const saved = localStorage.getItem('cs4318_fcBoxes');
+  if(saved){
+    try{
+      fcBoxes = JSON.parse(saved);
+      return true;
+    }catch(e){}
+  }
+  return false;
+}
+
+function saveFlashcardState(){
+  localStorage.setItem('cs4318_fcBoxes', JSON.stringify(fcBoxes));
+}
+
+function loadRecallStats(){
+  const saved = localStorage.getItem('cs4318_recallStats');
+  if(saved){
+    try{
+      recallStats = JSON.parse(saved);
+      updateRecallPill();
+    }catch(e){}
+  }
+  const savedCh = localStorage.getItem('cs4318_chapterRecallStats');
+  if(savedCh){
+    try{
+      chapterRecallStats = JSON.parse(savedCh);
+    }catch(e){}
+  }
+  return true;
+}
+
+function saveRecallStats(){
+  localStorage.setItem('cs4318_recallStats', JSON.stringify(recallStats));
+  localStorage.setItem('cs4318_chapterRecallStats', JSON.stringify(chapterRecallStats));
+}
+
+function saveQuizHistory(){
+  let history = JSON.parse(localStorage.getItem('cs4318_quizHistory') || '[]');
+  history.push({date: new Date().toISOString(), score: quizScore, total: quizQs.length});
+  if(history.length > 20) history.shift();
+  localStorage.setItem('cs4318_quizHistory', JSON.stringify(history));
+  const count = history.length;
+  document.getElementById('quizzesTaken').textContent = count;
+}
+
+function loadBrainDump(chapterId){
+  const saved = localStorage.getItem(`cs4318_bd_${chapterId}`);
+  const ta = document.getElementById(`bd-${chapterId}`);
+  if(ta && saved){
+    ta.value = saved;
+    const zone = ta.closest('.brain-dump');
+    zone.querySelector('.bd-submit').style.display = 'none';
+    zone.querySelector('.bd-done').style.display = 'inline';
+    zone.querySelector('.bd-hint').style.display = 'none';
+  }
+}
+
+function saveBrainDump(chapterId){
+  const ta = document.getElementById(`bd-${chapterId}`);
+  if(ta && ta.value.trim()){
+    localStorage.setItem(`cs4318_bd_${chapterId}`, ta.value);
+  }
+}
+
+// ===================== POMODORO =====================
+let pomWorkTime = 25 * 60, pomBreakTime = 5 * 60;
+let pomTimeLeft = pomWorkTime, pomRunning = false, pomIsBreak = false, pomInterval = null;
+
+function updatePomDisplay(){
+  const mins = Math.floor(pomTimeLeft / 60);
+  const secs = pomTimeLeft % 60;
+  document.getElementById('pom-display').textContent =
+    `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+}
+
+function pomStart(){
+  if(pomRunning) return;
+  pomRunning = true;
+  document.getElementById('pom-status').textContent = pomIsBreak ? 'Break' : 'Working';
+  pomInterval = setInterval(() => {
+    pomTimeLeft--;
+    updatePomDisplay();
+    if(pomTimeLeft <= 0){
+      pomFinished();
+    }
+  }, 1000);
+  localStorage.setItem('cs4318_pomState', JSON.stringify({timeLeft: pomTimeLeft, isBreak: pomIsBreak, running: pomRunning}));
+}
+
+function pomPause(){
+  pomRunning = false;
+  clearInterval(pomInterval);
+  document.getElementById('pom-status').textContent = 'Paused';
+  localStorage.setItem('cs4318_pomState', JSON.stringify({timeLeft: pomTimeLeft, isBreak: pomIsBreak, running: pomRunning}));
+}
+
+function pomReset(){
+  pomRunning = false;
+  clearInterval(pomInterval);
+  pomIsBreak = false;
+  pomTimeLeft = pomWorkTime;
+  updatePomDisplay();
+  document.getElementById('pom-status').textContent = 'Ready';
+  localStorage.removeItem('cs4318_pomState');
+}
+
+function pomFinished(){
+  clearInterval(pomInterval);
+  pomRunning = false;
+  pomIsBreak = !pomIsBreak;
+  pomTimeLeft = pomIsBreak ? pomBreakTime : pomWorkTime;
+  updatePomDisplay();
+  document.getElementById('pom-status').textContent = pomIsBreak ? 'Break finished! Work time?' : 'Work finished! Break?';
+  new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj==').play().catch(()=>{});
+}
+
+function togglePomCollapse(){
+  document.getElementById('pom-widget').classList.toggle('collapsed');
+}
+
+function loadPomState(){
+  const saved = localStorage.getItem('cs4318_pomState');
+  if(saved){
+    try{
+      const state = JSON.parse(saved);
+      pomTimeLeft = state.timeLeft;
+      pomIsBreak = state.isBreak;
+      updatePomDisplay();
+    }catch(e){}
+  }
+}
+
+// ===================== FLASHCARDS (Leitner) =====================
+let fcCards = [], fcIndex = 0, fcFlipped = false;
+let fcBoxes = [[],[],[]];
+
+function initFlashcards(){
+  if(!loadFlashcardState()){
+    fcCards = shuffle([...allFlashcards]);
+    fcBoxes = [[...Array(fcCards.length).keys()],[],[]];
+    saveFlashcardState();
+  } else {
+    fcCards = shuffle([...allFlashcards]);
+  }
+  fcIndex = 0;
+  showFlashcard();
+  updateLeitnerDisplay();
+}
+
+function getNextCardIndex(){
+  let pool = [];
+  fcBoxes[0].forEach(i=>{pool.push(i);pool.push(i);pool.push(i)});
+  fcBoxes[1].forEach(i=>{pool.push(i);pool.push(i)});
+  fcBoxes[2].forEach(i=>{pool.push(i)});
+  if(pool.length===0)return -1;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function showFlashcard(){
+  fcFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('fc-nav').style.display = 'none';
+  const idx = getNextCardIndex();
+  if(idx === -1){
+    document.getElementById('fc-front').textContent = 'All cards mastered!';
+    document.getElementById('fc-back').textContent = 'Reset to study again.';
+    return;
+  }
+  fcIndex = idx;
+  const card = fcCards[fcIndex];
+  document.getElementById('fc-front').textContent = card.front;
+  const back = document.getElementById('fc-back');
+  if(card.back.includes('SELECT') || card.back.includes('FROM')){
+    back.innerHTML = '<pre style="text-align:left;font-family:Courier New,monospace;font-size:13px;white-space:pre-wrap;margin:0">' + card.back + '</pre>';
+  } else {
+    back.textContent = card.back;
+  }
+  const total = fcCards.length;
+  const mastered = fcBoxes[2].length;
+  document.getElementById('fc-counter').textContent = `${mastered}/${total} mastered &bull; Card ${getNextCardIndex()+1 || '?'} of ${total}`;
+}
+
+function flipCard(){
+  fcFlipped = !fcFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped');
+  if(fcFlipped) document.getElementById('fc-nav').style.display = 'flex';
+}
+
+function rateCard(rating){
+  for(let b=0;b<3;b++){
+    const idx = fcBoxes[b].indexOf(fcIndex);
+    if(idx > -1){ fcBoxes[b].splice(idx,1); break}
+  }
+  if(rating === 0) fcBoxes[0].push(fcIndex);
+  else if(rating === 1) fcBoxes[1].push(fcIndex);
+  else fcBoxes[2].push(fcIndex);
+
+  saveFlashcardState();
+  updateLeitnerDisplay();
+  updateMastery();
+  showFlashcard();
+}
+
+function skipFlashcard(){
+  showFlashcard();
+}
+
+function updateLeitnerDisplay(){
+  document.getElementById('box1ct').textContent = fcBoxes[0].length;
+  document.getElementById('box2ct').textContent = fcBoxes[1].length;
+  document.getElementById('box3ct').textContent = fcBoxes[2].length;
+}
+
+function updateMastery(){
+  const total = fcCards.length;
+  const mastered = fcBoxes[2].length;
+  const pct = total > 0 ? Math.round(mastered / total * 100) : 0;
+  document.getElementById('masteryPct').textContent = pct + '%';
+}
+
+// ===================== NAVIGATION =====================
+function showPage(id, event){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  window.scrollTo(0,0);
+  if(id === 'flash') initFlashcards();
+  if(id === 'ch1') loadBrainDump('ch1');
+  if(id === 'ch2i') loadBrainDump('ch2i');
+  if(id === 'ch2ii') loadBrainDump('ch2ii');
+  if(id === 'ch2iii') loadBrainDump('ch2iii');
+  if(id === 'ch3') loadBrainDump('ch3');
+  // Auto-open first accordion
+  const firstAcc = document.getElementById(id)?.querySelector('.acc-btn');
+  if(firstAcc && !firstAcc.classList.contains('open')){
+    toggleAcc(firstAcc);
+  }
+}
+
+// ===================== ACCORDION =====================
+function toggleAcc(btn){
+  btn.classList.toggle('open');
+  const body = btn.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ===================== FILL IN BLANK =====================
+function checkFib(id){
+  const inp = document.getElementById(id);
+  const fb = document.getElementById(id + '-fb');
+  if(inp.value.trim().toUpperCase() === inp.dataset.answer.toUpperCase()){
+    inp.classList.remove('wrong');
+    inp.classList.add('correct');
+    fb.textContent = 'Correct!';
+    fb.style.color = 'var(--success)';
+  } else {
+    inp.classList.remove('correct');
+    inp.classList.add('wrong');
+    fb.textContent = 'Answer: ' + inp.dataset.answer;
+    fb.style.color = 'var(--error)';
+  }
+}
+
+// ===================== MCQ RENDERING =====================
+function renderMCQs(){
+  const chapters = {ch1: [], ch2i: [], ch2ii: [], ch2iii: [], ch3: []};
+  const shuffled = shuffle([...allQuestions]);
+  shuffled.forEach(q => {if(chapters[q.ch]) chapters[q.ch].push(q)});
+
+  Object.keys(chapters).forEach(ch => {
+    const container = document.getElementById(ch + '-mcqs');
+    if(!container) return;
+    const qs = chapters[ch].slice(0,5);
+    container.innerHTML = '';
+    qs.forEach((q,i) => {
+      const div = document.createElement('div');
+      div.className = 'mcq';
+      div.style.borderTopColor = ch === 'ch1' ? 'var(--ch1)' : ch === 'ch2i' ? 'var(--ch2)' : ch === 'ch2ii' ? 'var(--ch3)' : ch === 'ch2iii' ? 'var(--ch4)' : 'var(--ch5)';
+      let optsHtml = q.opts.map((o,j) => `<button class="opt" onclick="checkMCQ(this,${j},${q.ans},'${ch}_${i}')">${o}</button>`).join('');
+      div.innerHTML = `<div class="mcq-q">${i+1}. ${q.q}</div><div class="mcq-opts">${optsHtml}</div><div class="expl" id="expl_${ch}_${i}">${q.expl}</div>`;
+      container.appendChild(div);
+    });
+  });
+}
+
+function checkMCQ(btn, selected, correct, id){
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.opt').forEach(o => {
+    o.classList.add('disabled');
+    if(parseInt(o.getAttribute('onclick').match(/,(\d+),/)[1]) === correct) o.classList.add('correct')
+  });
+  if(selected !== correct) btn.classList.add('wrong');
+  document.getElementById('expl_' + id).classList.add('show');
+
+  // Update recall stats based on MCQ result
+  const chapter = id.substring(0, id.lastIndexOf('_'));
+  const isCorrect = (selected === correct);
+  const rating = isCorrect ? 'knew' : 'missed';
+
+  recallStats[rating]++;
+  if(chapter && chapterRecallStats[chapter]){
+    chapterRecallStats[chapter][rating]++;
+  }
+
+  saveRecallStats();
+  updateRecallPill();
+  updateAdaptiveIndicators();
+}
+
+// ===================== QUIZ MODE =====================
+let quizQs = [], quizIdx = 0, quizScore = 0, quizCount = 10, quizAnswers = [], missedIds = [];
+let adaptiveMode = false;
+
+function setQCount(n, btn){
+  quizCount = n;
+  document.querySelectorAll('.quiz-count button').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function toggleAdaptiveMode(){
+  adaptiveMode = document.getElementById('adaptive-toggle').checked;
+}
+
+function calculateChapterWeakness(chapter){
+  const stats = chapterRecallStats[chapter] || {knew: 0, almost: 0, missed: 0};
+  const score = (stats.missed * 3) + (stats.almost * 1.5) + (stats.knew * 0.2);
+  return Math.max(0, score);
+}
+
+function buildAdaptivePool(filters){
+  const chapterWeakness = {};
+  filters.forEach(ch => {
+    chapterWeakness[ch] = calculateChapterWeakness(ch);
+  });
+
+  const totalWeakness = Object.values(chapterWeakness).reduce((a, b) => a + b, 0);
+  if(totalWeakness === 0){
+    return null;
+  }
+
+  let pool = [];
+  filters.forEach(ch => {
+    const questionsInChapter = allQuestions.filter(q => q.ch === ch);
+    const weaknessRatio = chapterWeakness[ch] / totalWeakness;
+    const countForChapter = Math.round(quizCount * weaknessRatio);
+    if(countForChapter > 0){
+      const selected = shuffle([...questionsInChapter]).slice(0, countForChapter);
+      pool = pool.concat(selected);
+    }
+  });
+
+  return pool.length > 0 ? pool : null;
+}
+
+function startQuiz(){
+  const filters = [...document.querySelectorAll('.qf:checked')].map(c => c.value);
+  let pool;
+
+  if(adaptiveMode){
+    pool = buildAdaptivePool(filters);
+    if(pool === null){
+      alert('No recall data yet. Starting with random selection.');
+      adaptiveMode = false;
+      pool = allQuestions.filter(q => filters.includes(q.ch));
+      pool = shuffle([...pool]).slice(0, quizCount);
+    } else {
+      pool = shuffle(pool).slice(0, quizCount);
+    }
+  } else {
+    pool = allQuestions.filter(q => filters.includes(q.ch));
+    pool = shuffle([...pool]).slice(0, quizCount);
+  }
+
+  if(pool.length === 0){alert('No questions match your filters!');return}
+  quizQs = pool;
+  quizIdx = 0;
+  quizScore = 0;
+  quizAnswers = [];
+  missedIds = [];
+  document.getElementById('quiz-setup').style.display = 'none';
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('quiz-active').style.display = 'block';
+  renderQuizQ();
+}
+
+function renderQuizQ(){
+  if(quizIdx >= quizQs.length){showQuizResults();return}
+  const q = quizQs[quizIdx];
+  const container = document.getElementById('quiz-active');
+  const pct = ((quizIdx) / quizQs.length * 100).toFixed(0);
+  let html = `<div class="quiz-header"><span>Question ${quizIdx+1} of ${quizQs.length}</span><span>${quizScore} correct</span></div>`;
+  html += `<div class="quiz-progress"><div class="fill" style="width:${pct}%"></div></div>`;
+  html += `<div class="quiz-q">${q.q}</div>`;
+  q.opts.forEach((o,i) => {html += `<button class="quiz-opt" onclick="answerQuiz(this,${i})">${o}</button>`});
+  html += `<div class="expl" id="quiz-expl">${q.expl}</div>`;
+  html += `<button class="quiz-next" id="quiz-next-btn" onclick="nextQuizQ()">Next →</button>`;
+  html += `<div class="shortcuts-hint">⌨ 1-4 = select answer &nbsp; | &nbsp; Enter = next</div>`;
+  container.innerHTML = html;
+}
+
+function answerQuiz(btn, selected){
+  const q = quizQs[quizIdx];
+  document.querySelectorAll('.quiz-opt').forEach((o,i) => {
+    o.style.pointerEvents = 'none';
+    if(i === q.ans) o.classList.add('correct');
+  });
+  const isCorrect = (selected === q.ans);
+  if(!isCorrect){
+    btn.classList.add('wrong');
+    missedIds.push(q.id);
+  } else {
+    quizScore++;
+  }
+  quizAnswers.push({q:q, selected:selected, correct:q.ans});
+  document.getElementById('quiz-expl').classList.add('show');
+  document.getElementById('quiz-next-btn').style.display = 'inline-block';
+
+  // Update recall stats based on quiz answer
+  const chapter = q.ch;
+  const rating = isCorrect ? 'knew' : 'missed';
+
+  recallStats[rating]++;
+  if(chapter && chapterRecallStats[chapter]){
+    chapterRecallStats[chapter][rating]++;
+  }
+
+  saveRecallStats();
+  updateRecallPill();
+  updateAdaptiveIndicators();
+}
+
+function nextQuizQ(){quizIdx++;renderQuizQ()}
+
+function showQuizResults(){
+  document.getElementById('quiz-active').style.display = 'none';
+  const pct = Math.round(quizScore / quizQs.length * 100);
+  const cls = pct >= 80 ? 'great' : pct >= 60 ? 'ok' : 'bad';
+  let html = `<h2>Quiz Complete!</h2><div class="quiz-score ${cls}">${pct}%</div>`;
+  html += `<p style="font-size:18px;margin-bottom:20px">${quizScore} out of ${quizQs.length} correct</p>`;
+  if(missedIds.length > 0){
+    html += `<button class="quiz-start" onclick="retryMissed()" style="background:#ff9800">Retry Missed Questions</button>`;
+  } else {
+    html += `<div style="padding:16px;background:var(--success);color:#fff;border-radius:8px;margin-bottom:20px;text-align:center;font-weight:600">🎉 Perfect score! You got them all right!</div>`;
+  }
+  html += `<button class="quiz-start" onclick="retakeQuiz()">Retake Quiz</button>`;
+  html += `<h3 style="margin:30px 0 16px;font-size:18px">Review:</h3>`;
+  quizAnswers.forEach((a,i) => {
+    const isCorrect = a.selected === a.correct;
+    html += `<div class="review-item ${isCorrect ? 'ri-correct' : 'ri-wrong'}">
+    <strong>${i+1}. ${a.q.q}</strong><br>
+    <span style="color:${isCorrect ? 'var(--success)' : 'var(--error)'}">Your answer: ${a.q.opts[a.selected]}</span>
+    ${!isCorrect ? `<br><span style="color:var(--success)">Correct: ${a.q.opts[a.correct]}</span>` : ''}
+    <br><small style="color:#888">${a.q.expl}</small></div>`;
+  });
+  document.getElementById('quiz-results').innerHTML = html;
+  document.getElementById('quiz-results').style.display = 'block';
+  saveQuizHistory();
+}
+
+function retryMissed(){
+  if(missedIds.length === 0) return;
+  const missedQs = allQuestions.filter(q => missedIds.includes(q.id));
+  quizQs = missedQs;
+  quizIdx = 0;
+  quizScore = 0;
+  quizAnswers = [];
+  missedIds = [];
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('quiz-active').style.display = 'block';
+  renderQuizQ();
+}
+
+function retakeQuiz(){
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('quiz-setup').style.display = 'block';
+}
+
+// ===================== ACTIVE RECALL TRACKING =====================
+let recallStats = {knew: 0, almost: 0, missed: 0};
+let chapterRecallStats = {ch1: {knew: 0, almost: 0, missed: 0}, ch2i: {knew: 0, almost: 0, missed: 0}, ch2ii: {knew: 0, almost: 0, missed: 0}, ch2iii: {knew: 0, almost: 0, missed: 0}, ch3: {knew: 0, almost: 0, missed: 0}};
+
+function getChapterFromRecallDiv(recallDiv){
+  let parent = recallDiv.parentElement;
+  while(parent){
+    if(parent.classList.contains('page') && parent.id){
+      return parent.id;
+    }
+    parent = parent.parentElement;
+  }
+  return null;
+}
+
+function rateRecall(btn, rating){
+  const conf = btn.closest('.confidence');
+  const recallDiv = conf.closest('.recall');
+  const chapter = getChapterFromRecallDiv(recallDiv);
+
+  conf.querySelectorAll('.cf').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const prev = conf.dataset.rated;
+  if(prev){
+    recallStats[prev] = Math.max(0, recallStats[prev] - 1);
+    if(chapter && chapterRecallStats[chapter]){
+      chapterRecallStats[chapter][prev] = Math.max(0, chapterRecallStats[chapter][prev] - 1);
+    }
+  }
+  recallStats[rating]++;
+  if(chapter && chapterRecallStats[chapter]){
+    chapterRecallStats[chapter][rating]++;
+  }
+  conf.dataset.rated = rating;
+  updateRecallPill();
+  saveRecallStats();
+  updateAdaptiveIndicators();
+}
+
+function updateRecallPill(){
+  const pill = document.getElementById('recall-pill');
+  if(!pill) return;
+  const total = recallStats.knew + recallStats.almost + recallStats.missed;
+  if(total === 0){ pill.style.opacity = '0.5'}
+  else { pill.style.opacity = '1'}
+  document.getElementById('rp-knew').textContent = '✓ ' + recallStats.knew;
+  document.getElementById('rp-almost').textContent = '~ ' + recallStats.almost;
+  document.getElementById('rp-missed').textContent = '✗ ' + recallStats.missed;
+}
+
+function resetRecallStats(){
+  recallStats = {knew: 0, almost: 0, missed: 0};
+  chapterRecallStats = {ch1: {knew: 0, almost: 0, missed: 0}, ch2i: {knew: 0, almost: 0, missed: 0}, ch2ii: {knew: 0, almost: 0, missed: 0}, ch2iii: {knew: 0, almost: 0, missed: 0}, ch3: {knew: 0, almost: 0, missed: 0}};
+  document.querySelectorAll('.cf').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.confidence').forEach(c => delete c.dataset.rated);
+  updateRecallPill();
+  updateAdaptiveIndicators();
+}
+
+function updateAdaptiveIndicators(){
+  const chapters = ['ch1', 'ch2i', 'ch2ii', 'ch2iii', 'ch3'];
+  chapters.forEach(ch => {
+    const indicator = document.getElementById(`adaptive-ind-${ch}`);
+    if(!indicator) return;
+    const stats = chapterRecallStats[ch];
+    const total = stats.knew + stats.almost + stats.missed;
+    if(total === 0){
+      indicator.innerHTML = '●';
+      indicator.style.color = '#ccc';
+      indicator.title = 'No data yet';
+    } else {
+      const weaknessScore = (stats.missed * 3) + (stats.almost * 1.5) + (stats.knew * 0.2);
+      if(weaknessScore > 4) {
+        indicator.innerHTML = '●●●';
+        indicator.style.color = '#f44336';
+        indicator.title = `Weak area (missed: ${stats.missed}, almost: ${stats.almost})`;
+      } else if(weaknessScore > 1.5) {
+        indicator.innerHTML = '●●';
+        indicator.style.color = '#ff9800';
+        indicator.title = `Medium area (missed: ${stats.missed}, almost: ${stats.almost})`;
+      } else {
+        indicator.innerHTML = '●';
+        indicator.style.color = '#4caf50';
+        indicator.title = `Strong area (knew: ${stats.knew})`;
+      }
+    }
+  });
+}
+
+function showConfidence(recallEl){
+  const conf = recallEl.querySelector('.confidence');
+  if(conf) conf.classList.add('show');
+}
+
+document.addEventListener('click', function(e){
+  const recall = e.target.closest('.recall');
+  if(recall && !e.target.closest('.cf') && !e.target.closest('.sec-recall-btn')){
+    const wasShown = recall.classList.contains('show');
+    recall.classList.toggle('show');
+    if(!wasShown) showConfidence(recall);
+  }
+  const secBtn = e.target.closest('.sec-recall-btn');
+  if(secBtn){
+    const sr = secBtn.closest('.sec-recall');
+    sr.classList.toggle('open');
+    secBtn.textContent = sr.classList.contains('open') ? 'Hide Answer' : 'Reveal Answer';
+    if(sr.classList.contains('open')){
+      const conf = sr.querySelector('.confidence');
+      if(conf) conf.classList.add('show');
+    }
+  }
+});
+
+function brainDumpDone(btn){
+  const zone = btn.closest('.brain-dump');
+  const ta = zone.querySelector('textarea');
+  if(ta.value.trim().length < 3){
+    ta.style.borderColor = '#f44336';
+    ta.placeholder = 'Write at least a few words first...';
+    return;
+  }
+  ta.style.borderColor = '#4caf50';
+  btn.style.display = 'none';
+  zone.querySelector('.bd-done').style.display = 'inline';
+  zone.querySelector('.bd-hint').style.display = 'none';
+  const chId = ta.id.replace('bd-','');
+  saveBrainDump(chId);
+}
+
+// ===================== SHUFFLE =====================
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ===================== KEYBOARD SHORTCUTS =====================
+document.addEventListener('keydown', function(e){
+  const activePageId = document.querySelector('.page.active').id;
+
+  if(activePageId === 'flash'){
+    if(e.code === 'Space'){e.preventDefault(); flipCard();}
+    if(e.key === '1'){rateCard(0);}
+    if(e.key === '2'){rateCard(1);}
+    if(e.key === '3'){rateCard(2);}
+    if(e.key.toLowerCase() === 's'){skipFlashcard();}
+  }
+
+  if(activePageId === 'quiz' && document.getElementById('quiz-active').style.display !== 'none'){
+    if(e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4'){
+      e.preventDefault();
+      const idx = parseInt(e.key) - 1;
+      const opts = document.querySelectorAll('.quiz-opt');
+      if(opts[idx]) opts[idx].click();
+    }
+    if(e.key === 'Enter'){
+      const nextBtn = document.getElementById('quiz-next-btn');
+      if(nextBtn && nextBtn.style.display !== 'none') nextBtn.click();
+    }
+  }
+});
+
+// ===================== INIT =====================
+initDarkMode();
+loadPomState();
+loadRecallStats();
+updateAdaptiveIndicators();
+shuffle(allQuestions);
+renderMCQs();
+updateMastery();
+const quizHistory = JSON.parse(localStorage.getItem('cs4318_quizHistory') || '[]');
+document.getElementById('quizzesTaken').textContent = quizHistory.length;
+updateRecallPill();
+</script>
+</body>
+</html>

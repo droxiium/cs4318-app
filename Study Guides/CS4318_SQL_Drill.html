@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS4318 SQL Writing Drill</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: #1a1a1a;
+            color: white;
+            padding: 1rem 2rem;
+            border-bottom: 3px solid #ff8c42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .navbar-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .progress-indicator {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .progress-indicator strong {
+            color: #ff8c42;
+        }
+
+        /* Buttons */
+        button {
+            background: #ff8c42;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #ff7a1f;
+        }
+
+        button.secondary {
+            background: #666;
+        }
+
+        button.secondary:hover {
+            background: #555;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .level-navigation {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+            background: white;
+            color: #333;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .level-btn.active {
+            background: #ff8c42;
+            color: white;
+            border-color: #ff8c42;
+        }
+
+        .level-btn:hover {
+            border-color: #ff8c42;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .question-number {
+            background: #ff8c42;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            color: #222;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        /* Schema Box */
+        .schema-box {
+            background: #f9f9f9;
+            border-left: 4px solid #ff8c42;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+        }
+
+        .schema-box h4 {
+            color: #ff8c42;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .schema-box code {
+            display: block;
+            margin: 0.25rem 0;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Hint */
+        .hint-container {
+            margin-bottom: 1rem;
+        }
+
+        .hint-btn {
+            background: #f0f0f0;
+            color: #666;
+            border: 1px solid #ddd;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .hint-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .hint-text {
+            display: none;
+            background: #fffbf0;
+            border: 1px solid #ffe0b2;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .hint-text.visible {
+            display: block;
+        }
+
+        /* Textarea */
+        .sql-input-area {
+            margin-bottom: 1.5rem;
+        }
+
+        .sql-input-area label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .sql-input-area textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.95rem;
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .sql-input-area textarea:focus {
+            outline: none;
+            border-color: #ff8c42;
+            box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.1);
+        }
+
+        /* Check Answer Section */
+        .check-answer-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .check-answer-section button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        /* Answer Reveal */
+        .answer-reveal {
+            background: #e8f5e9;
+            border-radius: 4px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            border-left: 4px solid #4caf50;
+        }
+
+        .answer-reveal.visible {
+            display: block;
+        }
+
+        .answer-reveal h4 {
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .answer-reveal code {
+            display: block;
+            background: white;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #333;
+            line-height: 1.6;
+            margin-top: 0.5rem;
+        }
+
+        .sql-keyword {
+            color: #d73a49;
+            font-weight: 600;
+        }
+
+        /* Rating Section */
+        .rating-section {
+            background: #f0f0f0;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+        }
+
+        .rating-section p {
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+            color: #666;
+        }
+
+        .rating-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .rating-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            background: white;
+            color: #666;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .rating-btn:hover {
+            border-color: #ff8c42;
+            color: #ff8c42;
+        }
+
+        .rating-btn.selected {
+            background: #ff8c42;
+            color: white;
+            border-color: #ff8c42;
+        }
+
+        /* Progress Summary */
+        .progress-summary {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .progress-summary h2 {
+            margin-bottom: 1.5rem;
+            color: #222;
+            font-size: 1.3rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .summary-item h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .stat {
+            background: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ff8c42;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #999;
+            text-transform: uppercase;
+        }
+
+        /* Summary View */
+        .summary-view {
+            display: none;
+        }
+
+        .summary-view.visible {
+            display: block;
+        }
+
+        .drill-view {
+            display: block;
+        }
+
+        .drill-view.hidden {
+            display: none;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .navbar h1 {
+                font-size: 1.2rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .question-card {
+                padding: 1.5rem;
+            }
+
+            .schema-box {
+                font-size: 0.75rem;
+            }
+
+            .level-navigation {
+                gap: 0.25rem;
+            }
+
+            .level-btn {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <div class="navbar">
+        <h1>CS4318 SQL Writing Drill</h1>
+        <div class="navbar-controls">
+            <div class="progress-indicator">
+                Completed: <strong id="completedCount">0</strong> / 20
+            </div>
+            <button class="secondary" onclick="viewSummary()">View Summary</button>
+            <button class="secondary" onclick="resetProgress()">Reset Progress</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Level Navigation -->
+        <div class="level-navigation" id="levelNav"></div>
+
+        <!-- Drill View -->
+        <div class="drill-view" id="drillView">
+            <!-- Questions will be inserted here -->
+            <div id="questionsContainer"></div>
+        </div>
+
+        <!-- Summary View -->
+        <div class="summary-view" id="summaryView">
+            <div class="progress-summary">
+                <h2>Progress Summary</h2>
+                <div class="summary-grid" id="summaryGrid"></div>
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button onclick="backToDrill()">Back to Drill</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const levels = {
+            1: {
+                name: "Basic SELECT & WHERE",
+                questions: [
+                    {
+                        id: 1,
+                        text: "List all columns from SKU_DATA",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)"
+                        ],
+                        hint: "Pattern: SELECT * FROM table;",
+                        answer: "SELECT * FROM SKU_DATA;"
+                    },
+                    {
+                        id: 2,
+                        text: "List just SKU_Description and Department from SKU_DATA",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)"
+                        ],
+                        hint: "Pattern: SELECT column1, column2 FROM table;",
+                        answer: "SELECT SKU_Description, Department FROM SKU_DATA;"
+                    },
+                    {
+                        id: 3,
+                        text: "List all SKUs in the 'Water Sports' department",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)"
+                        ],
+                        hint: "Pattern: SELECT * FROM table WHERE column = 'value';",
+                        answer: "SELECT * FROM SKU_DATA WHERE Department = 'Water Sports';"
+                    },
+                    {
+                        id: 4,
+                        text: "List all buyers whose name starts with 'N'",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)"
+                        ],
+                        hint: "Pattern: SELECT * FROM table WHERE column LIKE 'N%'; (% is wildcard)",
+                        answer: "SELECT * FROM SKU_DATA WHERE Buyer LIKE 'N%';"
+                    }
+                ]
+            },
+            2: {
+                name: "DISTINCT, ORDER BY, BETWEEN, IN",
+                questions: [
+                    {
+                        id: 5,
+                        text: "List all unique departments",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)"
+                        ],
+                        hint: "Pattern: SELECT DISTINCT column FROM table;",
+                        answer: "SELECT DISTINCT Department FROM SKU_DATA;"
+                    },
+                    {
+                        id: 6,
+                        text: "List all order items sorted by Price descending",
+                        schemas: [
+                            "ORDER_ITEM(OrderNumber, SKU, Quantity, Price, ExtendedPrice)"
+                        ],
+                        hint: "Pattern: SELECT * FROM table ORDER BY column DESC;",
+                        answer: "SELECT * FROM ORDER_ITEM ORDER BY Price DESC;"
+                    },
+                    {
+                        id: 7,
+                        text: "List all order items with ExtendedPrice between $100 and $500",
+                        schemas: [
+                            "ORDER_ITEM(OrderNumber, SKU, Quantity, Price, ExtendedPrice)"
+                        ],
+                        hint: "Pattern: SELECT * FROM table WHERE column BETWEEN value1 AND value2;",
+                        answer: "SELECT * FROM ORDER_ITEM WHERE ExtendedPrice BETWEEN 100 AND 500;"
+                    },
+                    {
+                        id: 8,
+                        text: "List all SKUs managed by buyers 'Nancy Meyers', 'Cindy Lo', or 'Jerry Martin'",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)"
+                        ],
+                        hint: "Pattern: SELECT * FROM table WHERE column IN ('value1', 'value2', 'value3');",
+                        answer: "SELECT * FROM SKU_DATA WHERE Buyer IN ('Nancy Meyers', 'Cindy Lo', 'Jerry Martin');"
+                    }
+                ]
+            },
+            3: {
+                name: "Aggregates & GROUP BY",
+                questions: [
+                    {
+                        id: 9,
+                        text: "Count the total number of SKUs",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)"
+                        ],
+                        hint: "Pattern: SELECT COUNT(*) AS alias FROM table;",
+                        answer: "SELECT COUNT(*) AS TotalSKUs FROM SKU_DATA;"
+                    },
+                    {
+                        id: 10,
+                        text: "Find the total, average, min, and max ExtendedPrice",
+                        schemas: [
+                            "ORDER_ITEM(OrderNumber, SKU, Quantity, Price, ExtendedPrice)"
+                        ],
+                        hint: "Pattern: SELECT SUM(), AVG(), MIN(), MAX() FROM table;",
+                        answer: "SELECT SUM(ExtendedPrice) AS Total, AVG(ExtendedPrice) AS Average, MIN(ExtendedPrice) AS Minimum, MAX(ExtendedPrice) AS Maximum FROM ORDER_ITEM;"
+                    },
+                    {
+                        id: 11,
+                        text: "Count how many SKUs each department has",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)"
+                        ],
+                        hint: "Pattern: SELECT column, COUNT(*) AS alias FROM table GROUP BY column;",
+                        answer: "SELECT Department, COUNT(*) AS SKUCount FROM SKU_DATA GROUP BY Department;"
+                    },
+                    {
+                        id: 12,
+                        text: "List departments with more than 1 SKU, ordered by count ascending",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)"
+                        ],
+                        hint: "Pattern: SELECT column, COUNT(*) FROM table GROUP BY column HAVING COUNT(*) > value ORDER BY COUNT(*);",
+                        answer: "SELECT Department, COUNT(*) AS SKUCount FROM SKU_DATA GROUP BY Department HAVING COUNT(*) > 1 ORDER BY COUNT(*);"
+                    }
+                ]
+            },
+            4: {
+                name: "Explicit Joins",
+                questions: [
+                    {
+                        id: 13,
+                        text: "Join SKU_DATA and ORDER_ITEM to show Buyer and ExtendedPrice for each sale",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)",
+                            "ORDER_ITEM(OrderNumber, SKU, Quantity, Price, ExtendedPrice)"
+                        ],
+                        hint: "Pattern: SELECT t1.col1, t2.col2 FROM table1 t1 JOIN table2 t2 ON t1.key = t2.key;",
+                        answer: "SELECT s.Buyer, o.ExtendedPrice FROM SKU_DATA s JOIN ORDER_ITEM o ON s.SKU = o.SKU;"
+                    },
+                    {
+                        id: 14,
+                        text: "Join ORDER_ITEM and RETAIL_ORDER to show order details with OrderMonth and OrderYear",
+                        schemas: [
+                            "ORDER_ITEM(OrderNumber, SKU, Quantity, Price, ExtendedPrice)",
+                            "RETAIL_ORDER(OrderNumber, OrderMonth, OrderYear, OrderTotal)"
+                        ],
+                        hint: "Pattern: SELECT * FROM table1 JOIN table2 ON table1.key = table2.key;",
+                        answer: "SELECT oi.SKU, oi.Quantity, oi.ExtendedPrice, ro.OrderMonth, ro.OrderYear FROM ORDER_ITEM oi JOIN RETAIL_ORDER ro ON oi.OrderNumber = ro.OrderNumber;"
+                    },
+                    {
+                        id: 15,
+                        text: "Three-table join: Show Buyer, SKU_Description, OrderMonth for all 2020 orders",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)",
+                            "ORDER_ITEM(OrderNumber, SKU, Quantity, Price, ExtendedPrice)",
+                            "RETAIL_ORDER(OrderNumber, OrderMonth, OrderYear, OrderTotal)"
+                        ],
+                        hint: "Pattern: SELECT ... FROM t1 JOIN t2 ON ... JOIN t3 ON ... WHERE condition;",
+                        answer: "SELECT sd.Buyer, sd.SKU_Description, ro.OrderMonth FROM SKU_DATA sd JOIN ORDER_ITEM oi ON sd.SKU = oi.SKU JOIN RETAIL_ORDER ro ON oi.OrderNumber = ro.OrderNumber WHERE ro.OrderYear = 2020;"
+                    },
+                    {
+                        id: 16,
+                        text: "Self-join: List each employee with their supervisor's name",
+                        schemas: [
+                            "EMPLOYEE(EmployeeNumber, FirstName, LastName, Department, Position, Supervisor, OfficePhone, EmailAddress)"
+                        ],
+                        hint: "Pattern: SELECT e.col1 AS alias1, s.col2 AS alias2 FROM table e JOIN table s ON e.fk = s.pk;",
+                        answer: "SELECT e.FirstName AS Employee, s.FirstName AS Supervisor FROM EMPLOYEE e JOIN EMPLOYEE s ON e.Supervisor = s.EmployeeNumber;"
+                    }
+                ]
+            },
+            5: {
+                name: "Subqueries & Set Operators",
+                questions: [
+                    {
+                        id: 17,
+                        text: "Find buyers who manage products in the 2020 catalog (use subquery with IN)",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)",
+                            "CATALOG_SKU_2020(SKU, SKU_Description, DateOnWebSite, CatalogPage)"
+                        ],
+                        hint: "Pattern: SELECT DISTINCT col FROM t1 WHERE col IN (SELECT col FROM t2);",
+                        answer: "SELECT DISTINCT Buyer FROM SKU_DATA WHERE SKU IN (SELECT SKU FROM CATALOG_SKU_2020);"
+                    },
+                    {
+                        id: 18,
+                        text: "Find products in 2020 catalog but NOT in 2021 (use NOT IN subquery)",
+                        schemas: [
+                            "CATALOG_SKU_2020(SKU, SKU_Description, DateOnWebSite, CatalogPage)",
+                            "CATALOG_SKU_2021(SKU, SKU_Description, DateOnWebSite, CatalogPage)"
+                        ],
+                        hint: "Pattern: SELECT * FROM t1 WHERE col NOT IN (SELECT col FROM t2);",
+                        answer: "SELECT SKU, SKU_Description FROM CATALOG_SKU_2020 WHERE SKU NOT IN (SELECT SKU FROM CATALOG_SKU_2021);"
+                    },
+                    {
+                        id: 19,
+                        text: "Products available in 2020 OR 2021 (use UNION)",
+                        schemas: [
+                            "CATALOG_SKU_2020(SKU, SKU_Description, DateOnWebSite, CatalogPage)",
+                            "CATALOG_SKU_2021(SKU, SKU_Description, DateOnWebSite, CatalogPage)"
+                        ],
+                        hint: "Pattern: SELECT col FROM t1 UNION SELECT col FROM t2; (removes duplicates)",
+                        answer: "SELECT SKU, SKU_Description FROM CATALOG_SKU_2020 UNION SELECT SKU, SKU_Description FROM CATALOG_SKU_2021;"
+                    },
+                    {
+                        id: 20,
+                        text: "Total revenue per buyer using explicit join with GROUP BY",
+                        schemas: [
+                            "SKU_DATA(SKU, SKU_Description, Department, Buyer)",
+                            "ORDER_ITEM(OrderNumber, SKU, Quantity, Price, ExtendedPrice)"
+                        ],
+                        hint: "Pattern: SELECT col1, SUM(col2) FROM t1 JOIN t2 GROUP BY col1 ORDER BY SUM(col2) DESC;",
+                        answer: "SELECT sd.Buyer, SUM(oi.ExtendedPrice) AS TotalRevenue FROM SKU_DATA sd JOIN ORDER_ITEM oi ON sd.SKU = oi.SKU GROUP BY sd.Buyer ORDER BY TotalRevenue DESC;"
+                    }
+                ]
+            }
+        };
+
+        // Progress tracking
+        const progress = {};
+
+        // Initialize
+        function init() {
+            loadProgress();
+            renderLevelNav();
+            loadLevel(1);
+        }
+
+        function loadProgress() {
+            for (let q = 1; q <= 20; q++) {
+                const rating = localStorage.getItem(`cs4318_drill_q${q}`);
+                if (rating) {
+                    progress[q] = rating;
+                }
+            }
+            updateProgressIndicator();
+        }
+
+        function saveProgress(questionId, rating) {
+            const prevRating = progress[questionId];
+            progress[questionId] = rating;
+            localStorage.setItem(`cs4318_drill_q${questionId}`, rating);
+            updateProgressIndicator();
+            // Wire into shared chapterRecallStats for adaptive quiz in main study guide
+            updateSharedRecallStats(prevRating, rating);
+        }
+
+        function updateSharedRecallStats(prevRating, newRating) {
+            const mapRating = r => r === 'Got it' ? 'knew' : r === 'Almost' ? 'almost' : r === 'Missed it' ? 'missed' : null;
+            let stats;
+            try { stats = JSON.parse(localStorage.getItem('cs4318_chapterRecallStats')); } catch(e) {}
+            if (!stats) stats = {ch1:{knew:0,almost:0,missed:0},ch2i:{knew:0,almost:0,missed:0},ch2ii:{knew:0,almost:0,missed:0},ch2iii:{knew:0,almost:0,missed:0},ch3:{knew:0,almost:0,missed:0}};
+            if (!stats.ch2iii) stats.ch2iii = {knew:0,almost:0,missed:0};
+            if (!stats.ch3) stats.ch3 = {knew:0,almost:0,missed:0};
+            // SQL drill questions map to ch2i/ch2ii/ch2iii — spread across SQL chapters
+            const ch = 'ch2iii'; // SQL writing is primarily joins & sets chapter
+            const prev = mapRating(prevRating);
+            const next = mapRating(newRating);
+            if (prev && stats[ch]) stats[ch][prev] = Math.max(0, stats[ch][prev] - 1);
+            if (next && stats[ch]) stats[ch][next]++;
+            localStorage.setItem('cs4318_chapterRecallStats', JSON.stringify(stats));
+            // Also update global recall stats
+            let globalStats;
+            try { globalStats = JSON.parse(localStorage.getItem('cs4318_recallStats')); } catch(e) {}
+            if (!globalStats) globalStats = {knew:0, almost:0, missed:0};
+            if (prev) globalStats[prev] = Math.max(0, globalStats[prev] - 1);
+            if (next) globalStats[next]++;
+            localStorage.setItem('cs4318_recallStats', JSON.stringify(globalStats));
+        }
+
+        function updateProgressIndicator() {
+            const completed = Object.keys(progress).length;
+            document.getElementById('completedCount').textContent = completed;
+        }
+
+        function renderLevelNav() {
+            const nav = document.getElementById('levelNav');
+            nav.innerHTML = '';
+            for (let level = 1; level <= 5; level++) {
+                const btn = document.createElement('button');
+                btn.className = 'level-btn';
+                btn.textContent = `Level ${level}`;
+                btn.onclick = () => loadLevel(level);
+                if (level === 1) btn.classList.add('active');
+                nav.appendChild(btn);
+            }
+        }
+
+        function loadLevel(levelNum) {
+            // Update level buttons
+            document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.level-btn')[levelNum - 1].classList.add('active');
+
+            // Hide summary
+            document.getElementById('summaryView').classList.remove('visible');
+            document.getElementById('drillView').classList.remove('hidden');
+
+            // Render questions
+            const container = document.getElementById('questionsContainer');
+            const level = levels[levelNum];
+            container.innerHTML = '';
+
+            const heading = document.createElement('h2');
+            heading.style.marginBottom = '1.5rem';
+            heading.style.color = '#222';
+            heading.textContent = `Level ${levelNum}: ${level.name}`;
+            container.appendChild(heading);
+
+            level.questions.forEach(q => {
+                container.appendChild(createQuestionCard(q, levelNum));
+            });
+        }
+
+        function createQuestionCard(question, levelNum) {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q${question.id}`;
+
+            const rating = progress[question.id] || null;
+
+            // Header
+            const header = document.createElement('div');
+            header.className = 'question-header';
+            header.innerHTML = `
+                <div class="question-number">Q${question.id}</div>
+                ${rating ? `<div style="font-size: 0.85rem; color: #999;">Status: <strong>${rating}</strong></div>` : ''}
+            `;
+            card.appendChild(header);
+
+            // Question text
+            const text = document.createElement('div');
+            text.className = 'question-text';
+            text.textContent = question.text;
+            card.appendChild(text);
+
+            // Schemas
+            const schemaBox = document.createElement('div');
+            schemaBox.className = 'schema-box';
+            schemaBox.innerHTML = '<h4>Table Schemas:</h4>' + question.schemas.map(s => `<code>${s}</code>`).join('');
+            card.appendChild(schemaBox);
+
+            // Hint
+            const hintContainer = document.createElement('div');
+            hintContainer.className = 'hint-container';
+            const hintBtn = document.createElement('button');
+            hintBtn.className = 'hint-btn';
+            hintBtn.textContent = '? Show Hint';
+            hintBtn.onclick = function() {
+                hintText.classList.toggle('visible');
+                hintBtn.textContent = hintText.classList.contains('visible') ? '✓ Hide Hint' : '? Show Hint';
+            };
+            const hintText = document.createElement('div');
+            hintText.className = 'hint-text';
+            hintText.innerHTML = `<strong>Hint:</strong> ${question.hint}`;
+            hintContainer.appendChild(hintBtn);
+            hintContainer.appendChild(hintText);
+            card.appendChild(hintContainer);
+
+            // Input
+            const inputArea = document.createElement('div');
+            inputArea.className = 'sql-input-area';
+            const label = document.createElement('label');
+            label.textContent = 'Write your SQL query:';
+            const textarea = document.createElement('textarea');
+            textarea.id = `input_q${question.id}`;
+            textarea.placeholder = 'SELECT ... FROM ...;';
+            inputArea.appendChild(label);
+            inputArea.appendChild(textarea);
+            card.appendChild(inputArea);
+
+            // Check answer buttons
+            const checkSection = document.createElement('div');
+            checkSection.className = 'check-answer-section';
+            const checkBtn = document.createElement('button');
+            checkBtn.textContent = 'Check Answer';
+            checkBtn.onclick = () => revealAnswer(question);
+            const clearBtn = document.createElement('button');
+            clearBtn.className = 'secondary';
+            clearBtn.textContent = 'Clear';
+            clearBtn.onclick = () => { textarea.value = ''; };
+            checkSection.appendChild(checkBtn);
+            checkSection.appendChild(clearBtn);
+            card.appendChild(checkSection);
+
+            // Answer reveal (hidden initially)
+            const answerReveal = document.createElement('div');
+            answerReveal.className = 'answer-reveal';
+            answerReveal.id = `answer_q${question.id}`;
+            answerReveal.innerHTML = `
+                <h4>Model Answer:</h4>
+                <code>${highlightSQL(question.answer)}</code>
+            `;
+            card.appendChild(answerReveal);
+
+            // Rating section
+            const ratingSection = document.createElement('div');
+            ratingSection.className = 'rating-section';
+            ratingSection.innerHTML = '<p>How did you do?</p>';
+            const ratingBtns = document.createElement('div');
+            ratingBtns.className = 'rating-buttons';
+
+            ['Got it', 'Almost', 'Missed it'].forEach(label => {
+                const btn = document.createElement('button');
+                btn.className = 'rating-btn';
+                btn.textContent = label;
+                btn.onclick = () => {
+                    saveProgress(question.id, label);
+                    document.querySelectorAll(`#q${question.id} .rating-btn`).forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                };
+                if (rating === label) btn.classList.add('selected');
+                ratingBtns.appendChild(btn);
+            });
+            ratingSection.appendChild(ratingBtns);
+            card.appendChild(ratingSection);
+
+            return card;
+        }
+
+        function highlightSQL(sql) {
+            const keywords = ['SELECT', 'FROM', 'WHERE', 'JOIN', 'ON', 'ORDER BY', 'GROUP BY', 'HAVING', 'DISTINCT', 'IN', 'NOT IN', 'BETWEEN', 'AND', 'OR', 'AS', 'UNION', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'DESC', 'ASC'];
+            let highlighted = sql;
+            keywords.forEach(kw => {
+                const regex = new RegExp(`\\b${kw}\\b`, 'gi');
+                highlighted = highlighted.replace(regex, `<span class="sql-keyword">${kw.toUpperCase()}</span>`);
+            });
+            return highlighted;
+        }
+
+        function revealAnswer(question) {
+            const answerEl = document.getElementById(`answer_q${question.id}`);
+            answerEl.classList.add('visible');
+            answerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function viewSummary() {
+            document.getElementById('drillView').classList.add('hidden');
+            document.getElementById('summaryView').classList.add('visible');
+
+            const grid = document.getElementById('summaryGrid');
+            grid.innerHTML = '';
+
+            for (let level = 1; level <= 5; level++) {
+                const levelData = levels[level];
+                const questions = levelData.questions;
+                let gotIt = 0, almost = 0, missedIt = 0;
+
+                questions.forEach(q => {
+                    const rating = progress[q.id];
+                    if (rating === 'Got it') gotIt++;
+                    else if (rating === 'Almost') almost++;
+                    else if (rating === 'Missed it') missedIt++;
+                });
+
+                const item = document.createElement('div');
+                item.className = 'summary-item';
+                item.innerHTML = `
+                    <h3>Level ${level}: ${levelData.name}</h3>
+                    <div class="summary-stats">
+                        <div class="stat">
+                            <div class="stat-value" style="color: #4caf50;">${gotIt}</div>
+                            <div class="stat-label">Got It</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" style="color: #ff9800;">${almost}</div>
+                            <div class="stat-label">Almost</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" style="color: #f44336;">${missedIt}</div>
+                            <div class="stat-label">Missed</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(item);
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        function backToDrill() {
+            document.getElementById('summaryView').classList.remove('visible');
+            document.getElementById('drillView').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure? This will reset all your progress.')) {
+                for (let q = 1; q <= 20; q++) {
+                    localStorage.removeItem(`cs4318_drill_q${q}`);
+                }
+                for (let q = 1; q <= 20; q++) {
+                    delete progress[q];
+                }
+                updateProgressIndicator();
+                loadLevel(1);
+            }
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
